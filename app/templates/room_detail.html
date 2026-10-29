@@ -86,16 +86,18 @@
                         <div class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                             <span x-text="getRoleName(entry.user_id)"></span>
                             <span>•</span>
+                            <span x-text="entry.games_played + (entry.games_played === 1 ? ' partida' : ' partidas')"></span>
+                            <span>•</span>
                             <span>Plenos: <span x-text="entry.total_strikes"></span></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Total Score -->
+                <!-- Nota media -->
                 <div class="ml-4 flex-shrink-0 text-right">
                     <div class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-br from-purple-400 to-primary"
-                        x-text="entry.total_score"></div>
-                    <div class="text-[10px] text-gray-500 uppercase font-bold">Pts</div>
+                        x-text="entry.games_played > 0 ? entry.rating : '—'"></div>
+                    <div class="text-[10px] text-gray-500 uppercase font-bold">Media</div>
                 </div>
             </div>
         </template>

@@ -103,6 +103,8 @@ class LeaderboardEntry(BaseModel):
     rank: int
     user_id: int
     full_name: str
+    games_played: int
+    rating: float
     total_score: int
     total_strikes: int
     total_spares: int

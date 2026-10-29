@@ -91,13 +91,46 @@ def test_create_room_and_leaderboard():
     assert len(lb) == 2
     assert lb[0]["user_id"] == 1
     assert lb[0]["total_score"] == 200
+    assert lb[0]["games_played"] == 1
+    assert lb[0]["rating"] == 260  # 200 + 5 strikes * 10 + 2 spares * 5
     assert lb[1]["user_id"] == 2
     assert lb[1]["total_score"] == 150
+    assert lb[1]["rating"] == 190  # 150 + 2 strikes * 10 + 4 spares * 5
 
     # Get User Profile to check nickname
     res_me = client.get("/api/users/me", headers=headers)
     assert res_me.status_code == 200
     assert "Pro" in res_me.json()["nicknames"]
+
+def test_leaderboard_ranks_by_average_not_games_played():
+    client.post("/api/auth/register", json={"email": "regular@test.com", "username": "regular", "password": "pw", "full_name": "Regular"})
+    client.post("/api/auth/register", json={"email": "occasional@test.com", "username": "occasional", "password": "pw", "full_name": "Occasional"})
+    client.post("/api/auth/register", json={"email": "newbie@test.com", "username": "newbie", "password": "pw", "full_name": "Newbie"})
+    token = client.post("/api/auth/login", data={"username": "regular@test.com", "password": "pw"}).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    room_id = client.post("/api/rooms", json={"name": "Fair Room"}, headers=headers).json()["id"]
+    client.post(f"/api/rooms/{room_id}/members", json={"username": "occasional"}, headers=headers)
+    client.post(f"/api/rooms/{room_id}/members", json={"username": "newbie"}, headers=headers)
+
+    # Regular plays 3 games, Occasional only the last one, but plays it better
+    for score in (140, 150, 160):
+        scores = [{"user_id": 1, "score": score, "strikes": 2, "spares": 3}]
+        if score == 160:
+            scores.append({"user_id": 2, "score": 170, "strikes": 3, "spares": 3})
+        res = client.post(f"/api/rooms/{room_id}/games", json={"scores": scores}, headers=headers)
+        assert res.status_code == 200
+
+    lb = client.get(f"/api/rooms/{room_id}/leaderboard", headers=headers).json()
+    assert [e["user_id"] for e in lb] == [2, 1, 3]
+
+    occasional, regular, newbie = lb
+    assert occasional["rating"] == 215  # 170 + 3 * 10 + 3 * 5
+    assert occasional["rank"] == 1
+    assert regular["total_score"] == 450
+    assert regular["rating"] == 185  # (450 + 6 * 10 + 9 * 5) / 3
+    assert newbie["games_played"] == 0
+    assert newbie["rating"] == 0
 
 def test_perfect_game_and_history():
     # Setup users
@@ -170,6 +203,8 @@ def test_perfect_game_and_history():
     assert lb[0]["total_score"] == 450
     assert lb[0]["total_strikes"] == 12
     assert lb[0]["total_spares"] == 10
+    assert lb[0]["games_played"] == 2
+    assert lb[0]["rating"] == 310  # (300 + 12 * 10 + 150 + 10 * 5) / 2
     
     # Test Stats endpoint
     res_stats = client.get(f"/api/rooms/{room_id}/stats", headers=headers)

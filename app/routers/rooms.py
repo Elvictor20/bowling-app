@@ -6,6 +6,12 @@ from sqlalchemy import func, desc, asc
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
+# Leaderboard: each game is worth its score plus a bonus per strike and spare,
+# ranked by average per game so playing more games is not an advantage by itself
+
+STRIKE_BONUS = 10
+SPARE_BONUS = 5
+
 @router.post("", response_model=schemas.RoomResponse)
 def create_room(room: schemas.RoomCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     new_room = models.Room(name=room.name, created_by=current_user.id)
@@ -93,40 +99,49 @@ def get_room_leaderboard(room_id: int, current_user: models.User = Depends(auth.
         models.User.full_name,
         func.sum(models.GameScore.score).label('total_score'),
         func.sum(models.GameScore.strikes).label('total_strikes'),
-        func.sum(models.GameScore.spares).label('total_spares')
+        func.sum(models.GameScore.spares).label('total_spares'),
+        func.count(models.GameScore.id).label('games_played')
     ).join(models.GameScore, models.GameScore.user_id == models.User.id)\
      .join(models.Game, models.Game.id == models.GameScore.game_id)\
      .filter(models.Game.room_id == room_id)\
-     .group_by(models.User.id, models.User.full_name)\
-     .order_by(desc('total_score')).all()
-     
+     .group_by(models.User.id, models.User.full_name).all()
+
     # It might miss users with 0 games, so let's get all members first, then map
     members = db.query(models.User).join(models.RoomMember).filter(models.RoomMember.room_id == room_id).all()
-    
+
     leaderboard = []
     stats_map = {r.id: r for r in results}
-    
+
     for member in members:
         if member.id in stats_map:
             st = stats_map[member.id]
+            total_score = st.total_score or 0
+            total_strikes = st.total_strikes or 0
+            total_spares = st.total_spares or 0
+            games_played = st.games_played
+            rating_points = total_score + STRIKE_BONUS * total_strikes + SPARE_BONUS * total_spares
             leaderboard.append({
                 "user_id": member.id,
                 "full_name": member.full_name,
-                "total_score": st.total_score or 0,
-                "total_strikes": st.total_strikes or 0,
-                "total_spares": st.total_spares or 0
+                "games_played": games_played,
+                "rating": round(rating_points / games_played, 1),
+                "total_score": total_score,
+                "total_strikes": total_strikes,
+                "total_spares": total_spares
             })
         else:
             leaderboard.append({
                 "user_id": member.id,
                 "full_name": member.full_name,
+                "games_played": 0,
+                "rating": 0,
                 "total_score": 0,
                 "total_strikes": 0,
                 "total_spares": 0
             })
-            
-    # Sort again
-    leaderboard.sort(key=lambda x: x["total_score"], reverse=True)
+
+    # Sort by average rating; on a tie, whoever has played more games goes first
+    leaderboard.sort(key=lambda x: (x["rating"], x["games_played"]), reverse=True)
     
     # Assign rank
     for i, entry in enumerate(leaderboard):
