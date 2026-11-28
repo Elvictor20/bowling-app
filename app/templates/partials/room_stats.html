@@ -27,18 +27,19 @@
     <div x-show="statsTab === 'resumen' && fgames.length" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
             <template x-for="card in [
-                { icon: '🏆', title: 'Récord', r: records.highest, big: records.highest?.value, sub: records.highest && fmtDate(records.highest.date), tone: 'from-yellow-600/25 border-yellow-500/20 text-yellow-400' },
-                { icon: '🎯', title: 'Rey del pleno', r: strikeKing, big: strikeKing && dec(strikeKing.value), sub: 'plenos por partida', tone: 'from-purple-600/25 border-purple-500/20 text-purple-300' },
-                { icon: '📈', title: 'Más en forma', r: mostFit, big: mostFit && signed(mostFit.value), sub: mostFit ? 'sobre su media en las 3 últimas' : 'Hacen falta 4 partidas', tone: 'from-green-600/25 border-green-500/20 text-green-400' },
-                { icon: '⚡', title: 'Más plenos', r: records.mostStrikes, big: records.mostStrikes?.value, sub: 'en una partida', tone: 'from-sky-600/25 border-sky-500/20 text-sky-300' },
-                { icon: '🔲', title: 'Más semiplenos', r: records.mostSpares, big: records.mostSpares?.value, sub: 'en una partida', tone: 'from-indigo-600/25 border-indigo-500/20 text-indigo-300' },
-                { icon: '🗓️', title: 'Más partidas', r: records.mostGames, big: records.mostGames?.value, sub: 'jugadas', tone: 'from-teal-600/25 border-teal-500/20 text-teal-300' },
-                { icon: '🚀', title: 'Mayor mejora', r: records.improvement, big: records.improvement && signed(records.improvement.value), sub: records.improvement ? fmtMonth(records.improvement.from) + ' → ' + fmtMonth(records.improvement.to) : 'Hace falta jugar 2 meses', tone: 'from-orange-600/25 border-orange-500/20 text-orange-300' },
-                { icon: '🥔', title: 'La Torta', r: records.lowest, big: records.lowest?.value, sub: records.lowest ? 'peor partida · ' + fmtDate(records.lowest.date) : '', tone: 'from-gray-600/25 border-gray-500/20 text-gray-300' },
+                { icon: '🏆', title: 'Récord', desc: 'Mejor puntuación en una partida', r: records.highest, big: records.highest?.value, sub: records.highest && fmtDate(records.highest.date), tone: 'from-yellow-600/25 border-yellow-500/20 text-yellow-400' },
+                { icon: '🎯', title: 'Rey del pleno', desc: 'Más plenos de media por partida', r: strikeKing, big: strikeKing && dec(strikeKing.value), sub: strikeKing && strikeKing.total + ' plenos en total', tone: 'from-purple-600/25 border-purple-500/20 text-purple-300' },
+                { icon: '📈', title: 'Más en forma', desc: 'Quien más supera su media en sus 3 últimas partidas', r: mostFit, big: mostFit && signed(mostFit.value), sub: mostFit ? 'puntos sobre su media' : 'Hacen falta 4 partidas', tone: 'from-green-600/25 border-green-500/20 text-green-400' },
+                { icon: '⚡', title: 'Más plenos', desc: 'Más plenos en una sola partida', r: records.mostStrikes, big: records.mostStrikes?.value, sub: records.mostStrikes && fmtDate(records.mostStrikes.date), tone: 'from-sky-600/25 border-sky-500/20 text-sky-300' },
+                { icon: '🔲', title: 'Más semiplenos', desc: 'Más semiplenos en una sola partida', r: records.mostSpares, big: records.mostSpares?.value, sub: records.mostSpares && fmtDate(records.mostSpares.date), tone: 'from-indigo-600/25 border-indigo-500/20 text-indigo-300' },
+                { icon: '🗓️', title: 'Más partidas', desc: 'Quien más partidas ha jugado', r: records.mostGames, big: records.mostGames?.value, sub: 'partidas jugadas', tone: 'from-teal-600/25 border-teal-500/20 text-teal-300' },
+                { icon: '🚀', title: 'Mayor mejora', desc: 'Mayor subida de su media de puntos de un mes al siguiente', r: records.improvement, big: records.improvement && signed(records.improvement.value), sub: records.improvement ? fmtMonth(records.improvement.from) + ' → ' + fmtMonth(records.improvement.to) : 'Hace falta jugar 2 meses', tone: 'from-orange-600/25 border-orange-500/20 text-orange-300' },
+                { icon: '🥔', title: 'La Torta', desc: 'Peor puntuación en una partida', r: records.lowest, big: records.lowest?.value, sub: records.lowest && fmtDate(records.lowest.date), tone: 'from-gray-600/25 border-gray-500/20 text-gray-300' },
             ]" :key="card.title">
                 <div class="bg-gradient-to-br to-surface rounded-2xl p-4 border relative overflow-hidden min-w-0" :class="card.tone">
                     <div class="absolute -right-2 -top-2 text-5xl opacity-10" x-text="card.icon"></div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider mb-1" x-text="card.title"></div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider" x-text="card.title"></div>
+                    <div class="text-[10px] leading-snug text-gray-400 mb-2 pr-4" x-text="card.desc"></div>
                     <template x-if="card.r">
                         <div class="min-w-0">
                             <div class="text-3xl font-black text-gray-100 leading-tight" x-text="card.big"></div>
