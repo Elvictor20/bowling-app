@@ -45,38 +45,8 @@ def count_wins(games) -> dict:
     return wins
 
 
-# Hándicap como en las ligas de bolos: 90 % de lo que te falta para 200 de media
-HANDICAP_BASE = 200
-HANDICAP_PCT = 0.9
-
-
-def handicap_for(average: float) -> int:
-    return int(math.floor(HANDICAP_PCT * max(0, HANDICAP_BASE - average) + 0.5))
-
-
-def compute_handicaps(games) -> dict:
-    """Para cada jugador: hándicap actual y media de (puntos + hándicap).
-
-    Cada partida usa el hándicap calculado con las partidas anteriores del jugador en la sala,
-    así que lo que cuenta es superar tu propia media. La primera partida va sin hándicap.
-    """
-    history, adjusted = {}, {}
-    for game in sorted(games, key=lambda g: (g.played_at, g.id)):
-        for sc in game.scores:
-            prev = history.setdefault(sc.user_id, [])
-            hcp = handicap_for(sum(prev) / len(prev)) if prev else 0
-            adjusted.setdefault(sc.user_id, []).append(sc.score + hcp)
-            prev.append(sc.score)
-    return {
-        uid: {"handicap": handicap_for(sum(pts) / len(pts)),
-              "handicap_average": round1(sum(adjusted[uid]) / len(adjusted[uid]))}
-        for uid, pts in history.items()
-    }
-
-
 # Tops de la sala: campo por el que se ordena cada uno
-LEADERBOARD_FIELDS = {"average": "average", "strikes": "total_strikes", "spares": "total_spares",
-                      "wins": "wins", "handicap": "handicap_average"}
+LEADERBOARD_FIELDS = {"average": "average", "strikes": "total_strikes", "spares": "total_spares", "wins": "wins"}
 
 @router.post("", response_model=schemas.RoomResponse)
 def create_room(room: schemas.RoomCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
@@ -157,7 +127,7 @@ def update_room_member(room_id: int, user_id: int, member_data: schemas.RoomMemb
     return target_member
 
 @router.get("/{room_id}/leaderboard", response_model=List[schemas.LeaderboardEntry])
-def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares", "wins", "handicap"] = "average", current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares", "wins"] = "average", current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     # Check access
     membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
     if not membership:
@@ -176,7 +146,6 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
     stats_map = {r.user_id: r for r in results}
     room_games = db.query(models.Game).filter(models.Game.room_id == room_id).all()
     wins = count_wins(room_games)
-    handicaps = compute_handicaps(room_games)
 
     # Todos los miembros, también los que aún no han jugado
     members = db.query(models.User).join(models.RoomMember).filter(models.RoomMember.room_id == room_id).all()
@@ -197,8 +166,6 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
             "total_strikes": strikes,
             "total_spares": spares,
             "wins": wins.get(member.id, 0),
-            "handicap": handicaps.get(member.id, {}).get("handicap", 0),
-            "handicap_average": handicaps.get(member.id, {}).get("handicap_average", 0.0),
             "rank": None,
         })
 

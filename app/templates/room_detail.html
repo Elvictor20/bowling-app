@@ -48,7 +48,7 @@
     <!-- Leaderboard -->
     <div x-show="activeTab === 'leaderboard'" class="space-y-3">
         <!-- Tipo de top -->
-        <div class="grid grid-cols-5 gap-1">
+        <div class="grid grid-cols-4 gap-1.5">
             <template x-for="t in tops" :key="t.by">
                 <button @click="selectTop(t.by)"
                     :class="topBy === t.by ? 'bg-primary text-white border-primary' : 'bg-surface text-gray-400 border-gray-800 hover:text-gray-200'"
@@ -80,29 +80,17 @@
                         <div class="font-bold text-gray-100 flex items-center">
                             <span class="truncate" x-text="entry.full_name"></span>
 
-                            <!-- Context Menu (OWNER only) -->
-                            <div x-show="myRole === 'OWNER' && entry.user_id !== currentUserId"
-                                class="relative ml-2 shrink-0" x-data="{ open: false }" x-cloak>
-                                <button @click="open = !open"
-                                    class="text-gray-500 hover:text-gray-300 focus:outline-none">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
-                                        </path>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    </svg>
-                                </button>
-                                <div x-show="open" @click.away="open = false"
-                                    class="absolute left-0 top-full mt-2 w-40 bg-surface border border-gray-700 rounded-xl shadow-xl z-20 overflow-hidden">
-                                    <button @click="changeRole(entry.user_id, 'EDITOR'); open = false"
-                                        class="block w-full text-left px-4 py-2 hover:bg-gray-800 text-sm text-gray-200">Hacer
-                                        Editor</button>
-                                    <button @click="changeRole(entry.user_id, 'VIEWER'); open = false"
-                                        class="block w-full text-left px-4 py-2 hover:bg-gray-800 text-sm text-red-400">Quitar
-                                        permisos</button>
-                                </div>
-                            </div>
+                            <!-- Permisos (solo el propietario) -->
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" x-cloak
+                                @click="memberMenu = entry" title="Permisos"
+                                class="ml-1.5 shrink-0 p-1 -m-1 text-gray-500 hover:text-gray-300 focus:outline-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </button>
                         </div>
                         <div class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                             <span x-text="getRoleName(entry.user_id)"></span>
@@ -122,8 +110,8 @@
                 <div class="ml-4 flex-shrink-0 text-right">
                     <div class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-br from-purple-400 to-primary"
                         x-text="topValue(entry)"></div>
-                    <div x-show="currentTop().unit || (topBy === 'handicap' && entry.games_played)" class="text-[10px] text-gray-500 uppercase font-bold"
-                        x-text="topBy === 'handicap' ? 'hcp +' + entry.handicap : currentTop().unit"></div>
+                    <div x-show="currentTop().unit" class="text-[10px] text-gray-500 uppercase font-bold"
+                        x-text="currentTop().unit"></div>
                 </div>
             </div>
         </template>
@@ -256,6 +244,36 @@
         {% include "partials/room_stats.html" %}
     </div>
 
+    <!-- Permisos de un miembro (propietario): panel que sube desde abajo -->
+    <div x-show="memberMenu" x-cloak x-transition.opacity @click.self="memberMenu = null"
+        class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center">
+        <div class="bg-surface w-full max-w-lg sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-gray-700 p-5 pb-8 sm:pb-5 space-y-4">
+            <div class="w-10 h-1 bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+            <div class="flex items-center gap-3" x-show="memberMenu">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-lg shrink-0"
+                    :style="memberMenu && avatarStyle(memberMenu.user_id)" x-text="memberMenu && memberMenu.full_name.charAt(0).toUpperCase()"></div>
+                <div class="min-w-0">
+                    <div class="font-bold text-gray-100 truncate" x-text="memberMenu && memberMenu.full_name"></div>
+                    <div class="text-xs text-gray-400" x-text="memberMenu && 'Ahora: ' + getRoleName(memberMenu.user_id)"></div>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <template x-for="r in [['EDITOR', 'Editor', 'Puede apuntar partidas'], ['VIEWER', 'Lector', 'Solo puede ver la sala']]" :key="r[0]">
+                    <button @click="changeRole(memberMenu.user_id, r[0]).then(() => memberMenu = null)"
+                        class="w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left transition"
+                        :class="memberMenu && roleOf(memberMenu.user_id) === r[0] ? 'border-primary bg-purple-600/15' : 'border-gray-700 bg-background hover:border-gray-500'">
+                        <span class="flex-1">
+                            <span class="block font-semibold text-gray-100" x-text="r[1]"></span>
+                            <span class="block text-xs text-gray-400" x-text="r[2]"></span>
+                        </span>
+                        <span x-show="memberMenu && roleOf(memberMenu.user_id) === r[0]" class="text-primary font-bold">✓</span>
+                    </button>
+                </template>
+            </div>
+            <button @click="memberMenu = null" class="w-full py-3 rounded-full border border-gray-700 text-gray-300 font-semibold">Cerrar</button>
+        </div>
+    </div>
+
     <!-- Modal Recordatorio (propietario) -->
     <div x-show="showReminderModal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" x-cloak @click.self="showReminderModal = false">
         <div class="bg-surface rounded-2xl border border-gray-700 p-6 w-full max-w-sm space-y-4">
@@ -321,8 +339,6 @@
                   note: 'Ordenado por el número total de plenos que ha hecho cada uno en la sala.' },
                 { by: 'spares', icon: '🔲', label: 'Semiplenos', hint: 'Nº de semiplenos', unit: 'semiplenos',
                   note: 'Ordenado por el número total de semiplenos que ha hecho cada uno en la sala.' },
-                { by: 'handicap', icon: '⚖️', label: 'Hándicap', hint: 'Superar tu media', unit: '',
-                  note: 'Media de puntos + hándicap. El hándicap es el 90 % de lo que te falta para 200 de media, calculado con tus partidas anteriores: premia superar tu propia media. La primera partida va sin hándicap.' },
                 { by: 'wins', icon: '🏆', label: 'Victorias', hint: 'Partidas ganadas', unit: 'victorias',
                   note: 'Gana quien hace más puntos + 5 por semipleno + 10 por pleno en la partida. No cuentan las partidas de un solo jugador.' },
             ],
@@ -330,7 +346,6 @@
             topValue(entry) {
                 if (!entry.games_played) return '–';
                 if (this.topBy === 'average') return entry.average.toFixed(1);
-                if (this.topBy === 'handicap') return entry.handicap_average.toFixed(1);
                 return { strikes: entry.total_strikes, spares: entry.total_spares, wins: entry.wins }[this.topBy];
             },
             async selectTop(by) {
@@ -352,6 +367,8 @@
             members: [],
             showInviteModal: false,
             showReminderModal: false,
+            memberMenu: null,
+            roleOf(userId) { const m = this.members.find(m => m.user_id === userId); return m ? m.role : null; },
             reminder: { weekday: null, time: null },
             reminderForm: { weekday: '', time: '20:00' },
             WEEKDAYS: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],

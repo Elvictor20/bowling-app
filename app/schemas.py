@@ -214,8 +214,6 @@ class LeaderboardEntry(BaseModel):
     total_strikes: int
     total_spares: int
     wins: int
-    handicap: int
-    handicap_average: float
 
 class PlayerStatEntry(BaseModel):
     user_id: int

@@ -498,19 +498,6 @@ def test_most_fit_compares_last_three_with_own_average():
     assert fit["username"] == "A" and fit["improvement"] == 26.0
 
 
-def test_handicap_top_rewards_beating_your_own_average():
-    room_id, headers = _setup_room_with_two_players()
-    # A siempre hace 200 (hándicap 0). B suele hacer 100 y un día hace 150: con hándicap le supera
-    _play(room_id, headers, [{"user_id": 1, "score": 200}, {"user_id": 2, "score": 100}])
-    _play(room_id, headers, [{"user_id": 1, "score": 200}, {"user_id": 2, "score": 150}])
-    lb = {e["user_id"]: e for e in client.get(f"/api/rooms/{room_id}/leaderboard?by=handicap", headers=headers).json()}
-    # B: 1.ª partida sin hándicap (100); 2.ª con 90 % de (200 - 100) = 90 → 240. Media 170
-    assert lb[2]["handicap_average"] == 170.0 and lb[1]["handicap_average"] == 200.0
-    # Hándicap actual de B con media 125: 90 % de 75 = 67,5 → 68
-    assert lb[2]["handicap"] == 68 and lb[1]["handicap"] == 0
-    assert [e["user_id"] for e in client.get(f"/api/rooms/{room_id}/leaderboard?by=handicap", headers=headers).json()] == [1, 2]
-
-
 
 
 

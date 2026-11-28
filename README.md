@@ -26,7 +26,6 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Puntuación**: `(puntos + 5 por semipleno + 10 por pleno) ÷ partidas jugadas`, para que quien juega menos partidas pero mejores no quede por detrás.
   - **Plenos** y **Semiplenos**: total conseguido en la sala.
   - **Victorias**: partidas ganadas (gana quien más puntos + 5 por semipleno + 10 por pleno hace en la partida; no cuentan las partidas de un solo jugador).
-  - **Hándicap**: media de puntos + hándicap, que es el 90 % de lo que a cada uno le falta para 200 de media según sus partidas anteriores. Premia superar tu propia media.
 - **Historial** de partidas, con el marcador frame a frame de las registradas en modo detallado.
 - **Estadísticas** de la sala, filtrables por periodo (todo, últimas 10, últimas 5, este mes):
   - **Resumen**: récord, rey del pleno, más en forma (las 3 últimas partidas frente a su media), más plenos y semiplenos en una partida, más partidas, mayor mejora de un mes a otro, peor partida y rachas (victorias seguidas y partidas por encima de la media).
@@ -128,7 +127,7 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `GET` `POST` | `/api/rooms/{id}/members` | Listar / añadir miembros |
 | `PATCH` | `/api/rooms/{id}/members/{user_id}` | Cambiar el rol de un miembro |
 | `GET` `POST` | `/api/rooms/{id}/games` | Historial / registrar una partida |
-| `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins\|handicap` | Tops de la sala |
+| `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins` | Tops de la sala |
 | `GET` | `/api/rooms/{id}/stats` | Récords y evolución de puntuaciones |
 | `GET` `PUT` | `/api/rooms/{id}/reminder` | Día y hora de bolos de la sala (cambiarlo, solo el propietario) |
 | `GET` | `/api/push/config` | ¿Están activadas las notificaciones? Clave pública para suscribirse |
