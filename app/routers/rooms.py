@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 import math
 from typing import List, Literal
-from .. import models, schemas, auth, database
+from .. import achievements, models, schemas, auth, database
 from sqlalchemy import func, desc, asc
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
@@ -20,6 +20,9 @@ def round1(x: float) -> float:
 def game_value(score: int, strikes: int, spares: int) -> int:
     """Valor de una partida: decide quién gana cada partida y alimenta la puntuación del ranking."""
     return score + SPARE_BONUS * spares + STRIKE_BONUS * strikes
+
+
+assert achievements.game_value(100, 2, 3) == game_value(100, 2, 3), "La fórmula de los logros debe ser la del ranking"
 
 
 def ranking_average(total_score: int, strikes: int, spares: int, games: int) -> float:
@@ -234,7 +237,16 @@ def add_game(room_id: int, game_data: schemas.GameCreate, current_user: models.U
             
     db.commit()
     db.refresh(new_game)
-    return new_game
+
+    # Logros nuevos de los jugadores (y de quien apunta la partida). Quien la guarda los ve ahora
+    # mismo en pantalla; el resto, la próxima vez que abra la app.
+    users = {u.id: u for u in db.query(models.User).filter(models.User.id.in_({sc.user_id for sc in game_data.scores} | {current_user.id}))}
+    new = []
+    for uid in sorted(users):
+        new += [achievements.notice(r, users[uid]) for r in achievements.sync_achievements(uid, db, notified=(uid == current_user.id))]
+    response = schemas.GameResponse.model_validate(new_game, from_attributes=True)
+    response.new_achievements = [schemas.AchievementNotice(**n) for n in new]
+    return response
 
 @router.get("/{room_id}/games", response_model=List[schemas.GameResponse])
 def get_games(room_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):

@@ -33,7 +33,73 @@
                 window.location.href = '/';
             } else if (!requireAuth && token) {
                 window.location.href = '/rooms';
+            } else if (token) {
+                setTimeout(checkNewAchievements, 500);
             }
+        }
+
+        // ---- Avisos de logros (estilo Steam) ----
+        const ACH_TIER_COLORS = { 1: '#cd7f32', 2: '#c0c0c0', 3: '#ffd700' };
+        const ACH_LEVELS = { 1: 'Bronce', 2: 'Plata', 3: 'Oro' };
+        window.__achQueue = window.__achQueue || [];
+
+        function showAchievementToasts(list) {
+            if (!list || !list.length) return;
+            window.__achQueue.push(...list);
+            if (!window.__achShowing) nextAchievementToast();
+        }
+
+        function nextAchievementToast() {
+            const n = window.__achQueue.shift();
+            if (!n) { window.__achShowing = false; return; }
+            window.__achShowing = true;
+            const el = document.createElement('a');
+            el.className = 'ach-toast';
+            el.href = '/profile/achievements';
+            const tile = document.createElement('div');
+            tile.className = 'ach-toast-icon';
+            tile.textContent = n.icon;
+            if (n.max_level > 1) tile.style.borderColor = ACH_TIER_COLORS[n.level];
+            const text = document.createElement('div');
+            text.className = 'ach-toast-text';
+            const head = document.createElement('div');
+            head.className = 'ach-toast-head';
+            head.textContent = '¡Logro desbloqueado!';
+            const title = document.createElement('div');
+            title.className = 'ach-toast-title';
+            title.textContent = n.title;
+            const sub = document.createElement('div');
+            sub.className = 'ach-toast-sub';
+            sub.textContent = [n.full_name, n.max_level > 1 ? 'Nivel ' + ACH_LEVELS[n.level].toLowerCase() : null].filter(Boolean).join(' · ');
+            text.append(head, title);
+            if (sub.textContent) text.append(sub);
+            el.append(tile, text);
+            document.body.appendChild(el);
+            requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+            setTimeout(() => {
+                el.classList.remove('show');
+                setTimeout(() => { el.remove(); nextAchievementToast(); }, 350);
+            }, 3800);
+        }
+
+        async function checkNewAchievements() {
+            // Logros de una partida que se acaba de guardar en la página anterior
+            let pending = null;
+            try {
+                const saved = sessionStorage.getItem('pendingAchToasts');
+                sessionStorage.removeItem('pendingAchToasts');
+                pending = saved ? JSON.parse(saved) : [];
+            } catch (e) { /* sin sessionStorage: se usa la copia en memoria */ }
+            if (pending === null) pending = window.__pendingAchToasts || [];
+            window.__pendingAchToasts = [];
+            showAchievementToasts(pending);
+            // Logros conseguidos en partidas que ha apuntado otra persona
+            if (window.__achCheckedAt && Date.now() - window.__achCheckedAt < 15000) return;
+            window.__achCheckedAt = Date.now();
+            try {
+                const res = await fetch('/api/users/me/achievements/unseen', { headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
+                if (res.ok) showAchievementToasts(await res.json());
+            } catch (e) { console.error(e); }
         }
 
         function logout() {
@@ -41,6 +107,21 @@
             window.location.href = '/';
         }
     </script>
+    <style>
+        .ach-toast { position: fixed; z-index: 80; left: 50%; bottom: 84px; width: min(360px, calc(100vw - 24px));
+            transform: translate(-50%, 24px); opacity: 0; transition: transform .35s ease, opacity .35s ease;
+            display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; text-decoration: none;
+            background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%); border: 1px solid #66c0f455; border-radius: 6px;
+            box-shadow: 0 10px 30px #000a, inset 0 1px 0 #ffffff14; }
+        .ach-toast.show { transform: translate(-50%, 0); opacity: 1; }
+        .ach-toast-icon { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center;
+            font-size: 30px; background: #0e141b; border: 2px solid #66c0f4; border-radius: 4px; }
+        .ach-toast-text { min-width: 0; font-family: system-ui, -apple-system, sans-serif; }
+        .ach-toast-head { color: #66c0f4; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+        .ach-toast-title { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ach-toast-sub { color: #8f98a0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @media (min-width: 640px) { .ach-toast { left: auto; right: 20px; transform: translate(0, 24px); } .ach-toast.show { transform: translate(0, 0); } }
+    </style>
 </head>
 <body class="bg-background text-gray-100 min-h-screen pb-20 font-sans selection:bg-primary selection:text-white">
     

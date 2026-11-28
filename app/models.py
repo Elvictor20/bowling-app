@@ -1,6 +1,6 @@
 import datetime
 import enum
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, UniqueConstraint, JSON
+from sqlalchemy import Boolean, Column, Integer, String, ForeignKey, DateTime, Enum, UniqueConstraint, JSON
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -89,3 +89,17 @@ class GameScore(Base):
 
     game = relationship("Game", back_populates="scores")
     user = relationship("User", back_populates="scores")
+
+
+class UserAchievement(Base):
+    """Logros (y niveles) que ya ha conseguido cada usuario: sirve para avisar de los nuevos y calcular la rareza."""
+    __tablename__ = "user_achievements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    achievement_id = Column(String, nullable=False)
+    level = Column(Integer, nullable=False, default=1)
+    unlocked_at = Column(DateTime, nullable=False)
+    notified = Column(Boolean, nullable=False, default=False)  # ya se le ha mostrado el aviso
+
+    __table_args__ = (UniqueConstraint("user_id", "achievement_id", "level", name="_user_achievement_level_uc"),)

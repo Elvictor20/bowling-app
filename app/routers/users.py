@@ -2,7 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 from .. import models, schemas, auth, database
 from .auth import require_emails, start_password_reset
-from ..achievements import compute_achievements
+from ..achievements import achievements_payload, notice
 from typing import List
 from sqlalchemy import func
 
@@ -32,9 +32,36 @@ def get_user_me(current_user: models.User = Depends(auth.get_current_user), db: 
         nicknames=nicknames
     )
 
-@router.get("/me/achievements", response_model=List[schemas.Achievement])
+def achievements_page(user: models.User, db: Session) -> dict:
+    items = achievements_payload(user.id, db)
+    return {"user": {"id": user.id, "full_name": user.full_name, "username": user.username},
+            "unlocked": sum(1 for a in items if a["unlocked"]), "total": len(items), "achievements": items}
+
+@router.get("/me/achievements", response_model=schemas.AchievementsPage)
 def get_my_achievements(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
-    return compute_achievements(current_user.id, db)
+    return achievements_page(current_user, db)
+
+@router.get("/me/achievements/unseen", response_model=List[schemas.AchievementNotice])
+def get_unseen_achievements(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Logros conseguidos que el usuario aún no ha visto; al pedirlos quedan como vistos."""
+    rows = (db.query(models.UserAchievement)
+            .filter(models.UserAchievement.user_id == current_user.id, models.UserAchievement.notified.is_(False))
+            .order_by(models.UserAchievement.unlocked_at, models.UserAchievement.level).all())
+    out = [notice(r) for r in rows]
+    for r in rows:
+        r.notified = True
+    db.commit()
+    return out
+
+@router.get("/{user_id}/achievements", response_model=schemas.AchievementsPage)
+def get_user_achievements(user_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Logros de otro jugador: solo si compartís alguna sala."""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    mine = {m.room_id for m in db.query(models.RoomMember).filter(models.RoomMember.user_id == current_user.id)}
+    theirs = {m.room_id for m in db.query(models.RoomMember).filter(models.RoomMember.user_id == user_id)}
+    if not user or (user_id != current_user.id and not mine & theirs):
+        raise HTTPException(status_code=404, detail="Jugador no encontrado")
+    return achievements_page(user, db)
 
 @router.patch("/me", response_model=schemas.UserUpdateResponse)
 def update_user_me(data: schemas.UserUpdate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):

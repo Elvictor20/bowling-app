@@ -200,6 +200,23 @@
                             </template>
                         </div>
                     </div>
+                    <!-- Logros del jugador -->
+                    <a :href="`/players/${cardUserId()}/achievements`" x-show="cardAchievements() && cardAchievements().achievements"
+                        class="block rounded-xl p-3 border border-[#66c0f433]" style="background:linear-gradient(135deg,#1b2838 0%,#2a475e 100%)">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-bold text-[#66c0f4] uppercase tracking-wider">Logros</span>
+                            <span class="text-[#c7d5e0]"><b class="text-white" x-text="cardAchievements()?.unlocked"></b> de <span x-text="cardAchievements()?.total"></span> · Ver todos ›</span>
+                        </div>
+                        <div class="h-1.5 rounded-sm bg-[#0e141b] overflow-hidden mb-2.5">
+                            <div class="h-full" :style="cardAchievements()?.total ? `background:linear-gradient(90deg,#47bfff,#1a44c2);width:${cardAchievements().unlocked / cardAchievements().total * 100}%` : ''"></div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <template x-for="a in recentAchievements(cardAchievements())" :key="a.id">
+                                <div class="w-10 h-10 rounded-md bg-[#0e141b] border-2 flex items-center justify-center text-xl"
+                                    :style="`border-color:${a.max_level > 1 ? ACH_TIER_COLORS[a.level] : '#66c0f4'}`" :title="a.level_name || a.title" x-text="a.icon"></div>
+                            </template>
+                        </div>
+                    </a>
                     <div>
                         <div class="text-[11px] text-gray-500 mb-2">Cuántas partidas en cada tramo de puntos</div>
                         <div class="relative h-[180px]"><canvas id="distChart"></canvas></div>

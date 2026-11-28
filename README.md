@@ -33,7 +33,7 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Evolución**: gráfica de puntuaciones o de tendencia con cada jugador en su color, «Solo yo», récord y media de la sala marcados, y la clasificación de la partida que se toque; carrera del ranking, victorias acumuladas y media por mes.
   - **Jugadores**: ficha de cada jugador (media, mejor y peor partida, regularidad, tendencia, victorias, distribución de puntuaciones), cara a cara entre dos jugadores, y plenos y semiplenos por partida.
   - **Noches**: calendario de noches de bolos, ganador y clasificación de cada noche, e imagen para compartir el resumen (por ejemplo, en WhatsApp).
-- **Logros** en el perfil: primera partida, club de los 200, turkey, partida limpia, primera victoria…
+- **Logros** al estilo Steam: 45 logros en 7 categorías (constancia, puntuación, plenos y semiplenos, tirada a tirada, competición, social y secretos). Los que cuentan algo tienen niveles bronce, plata y oro. Cada logro muestra cuándo se consiguió, el progreso hacia el siguiente nivel y qué porcentaje de jugadores lo tiene. Los secretos aparecen como «❓» hasta que alguien los consigue. Al conseguir uno aparece un aviso; si lo consigues en una partida que apunta otra persona, lo ves la próxima vez que entres. Se pueden ver los logros de los demás desde su ficha en Estadísticas.
 - **Motes**: en cada partida se puede otorgar un mote a un jugador, que queda guardado en su perfil.
 - **Perfil** con los totales del jugador y los motes que ha ido ganando.
 - **Cuentas de usuario**: registro, inicio de sesión con JWT, contraseñas cifradas con bcrypt y recuperación de contraseña por correo (enlace de un solo uso válido 20 minutos, como mucho uno por minuto). Al cambiar la contraseña se cierran las sesiones abiertas.
@@ -83,6 +83,7 @@ La aplicación se configura con variables de entorno. Con Docker Compose basta c
 | `SMTP_PORT` | Puerto del servidor de correo. | 587, 465 o 25 según `SMTP_SECURITY` |
 | `SMTP_USER`, `SMTP_PASSWORD` | Credenciales SMTP. Opcionales si el servidor no pide autenticación. | Sin definir |
 | `EMAILS_FROM`, `EMAILS_FROM_NAME` | Dirección y nombre del remitente. | `SMTP_USER`, `Bowling Club App` |
+| `APP_TIMEZONE` | Zona horaria de la bolera, para los logros que dependen de la hora y para agrupar las noches. | `Europe/Madrid` |
 | `EMAILS_CONSOLE` | `true` para imprimir los correos en la consola en vez de enviarlos (desarrollo). | Sin definir |
 
 Si el envío de correos no está configurado, la web lo dice al pedir un enlace de recuperación en vez de fingir que lo ha mandado. Para desarrollar en local, `EMAILS_CONSOLE=true` imprime los correos (y el enlace) en la consola del servidor. Si el servidor de correo está en la misma máquina que el contenedor de Docker, usa `SMTP_HOST=host.docker.internal`.
@@ -100,7 +101,9 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `GET` | `/api/users/me` | Perfil, totales y motes del usuario |
 | `PATCH` | `/api/users/me` | Editar nombre, usuario, correo y teléfono |
 | `POST` | `/api/users/me/password-reset` | Enviar al correo un enlace para cambiar la contraseña |
-| `GET` | `/api/users/me/achievements` | Logros del usuario |
+| `GET` | `/api/users/me/achievements` | Logros del usuario (con niveles, progreso y rareza) |
+| `GET` | `/api/users/me/achievements/unseen` | Logros nuevos aún no vistos (quedan como vistos) |
+| `GET` | `/api/users/{id}/achievements` | Logros de otro jugador con el que compartes sala |
 | `GET` `POST` | `/api/rooms` | Listar mis salas / crear una sala |
 | `GET` | `/api/rooms/{id}` | Datos de una sala |
 | `GET` `POST` | `/api/rooms/{id}/members` | Listar / añadir miembros |

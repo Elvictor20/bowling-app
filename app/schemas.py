@@ -1,8 +1,13 @@
 import re
 from pydantic import BaseModel, Field, EmailStr, model_validator, field_validator
-from typing import List, Optional, Any
+from typing import Annotated, List, Optional, Any
+from pydantic import PlainSerializer
 from datetime import datetime
 from .models import RoleEnum
+from .timeutil import iso_utc
+
+# La base de datos guarda UTC sin zona; la API lo devuelve como «...Z»
+UTCDateTime = Annotated[datetime, PlainSerializer(iso_utc, return_type=str)]
 
 # Users
 def check_password(v: str) -> str:
@@ -25,7 +30,7 @@ class UserResponse(BaseModel):
     username: str
     full_name: str
     phone_number: Optional[str] = None
-    created_at: datetime
+    created_at: UTCDateTime
 
     class Config:
         from_attributes = True
@@ -66,15 +71,53 @@ class UserUpdate(BaseModel):
 class UserUpdateResponse(UserResponse):
     access_token: str  # el token va ligado al usuario, así que se renueva al guardar
 
+class AchievementTier(BaseModel):
+    level: int
+    goal: int
+    name: Optional[str] = None
+    unlocked_at: Optional[str] = None
+    rarity: float
+
 class Achievement(BaseModel):
     id: str
+    category: str
     icon: str
     title: str
     description: str
+    secret: bool
+    hidden: bool          # secreto que aún no ha conseguido nadie
+    detailed: bool        # solo con partidas en modo detallado
+    fun: bool
+    level: int            # 0 = sin conseguir; 1-3 = bronce, plata, oro
+    max_level: int
+    level_name: Optional[str] = None
     unlocked: bool
-    unlocked_at: Optional[datetime] = None
+    unlocked_at: Optional[str] = None
     progress: int
     goal: int
+    rarity: float         # % de jugadores con este logro (o con su nivel actual)
+    tiers: List[AchievementTier]
+
+class AchievementOwner(BaseModel):
+    id: int
+    full_name: str
+    username: str
+
+class AchievementsPage(BaseModel):
+    user: AchievementOwner
+    unlocked: int
+    total: int
+    achievements: List[Achievement]
+
+class AchievementNotice(BaseModel):
+    user_id: int
+    full_name: Optional[str] = None
+    id: str
+    icon: str
+    title: str
+    level: int
+    max_level: int
+    level_name: Optional[str] = None
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
@@ -93,7 +136,7 @@ class RoomResponse(BaseModel):
     id: int
     name: str
     created_by: int
-    created_at: datetime
+    created_at: UTCDateTime
 
     class Config:
         from_attributes = True
@@ -153,8 +196,9 @@ class GameResponse(BaseModel):
     id: int
     room_id: int
     recorded_by: int
-    played_at: datetime
+    played_at: UTCDateTime
     scores: List[GameScoreResponse]
+    new_achievements: List["AchievementNotice"] = []  # solo al guardar una partida
 
     class Config:
         from_attributes = True

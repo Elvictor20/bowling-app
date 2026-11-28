@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block content %}
+<div x-data="achievementsPage({{ user_id | tojson }})" x-init="init()" class="space-y-4">
+    <button @click="goBack()" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200">
+        <span class="text-lg leading-none">‹</span> <span x-text="userId ? 'Volver' : 'Perfil'"></span>
+    </button>
+
+    <div x-show="loading" class="text-center py-10 text-gray-400 font-medium animate-pulse">Cargando logros...</div>
+    <div x-show="error" class="p-6 text-center text-gray-400 bg-surface rounded-2xl border border-gray-800" x-text="error"></div>
+
+    <template x-if="page">
+        <div class="space-y-4">
+            <!-- Cabecera -->
+            <div class="rounded-2xl p-5 border border-[#66c0f433]" style="background:linear-gradient(135deg,#1b2838 0%,#2a475e 100%)">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-md bg-[#0e141b] border-2 border-[#66c0f4] flex items-center justify-center text-xl font-black text-[#66c0f4]"
+                        x-text="page.user.full_name.charAt(0).toUpperCase()"></div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#66c0f4]">Logros</div>
+                        <div class="text-xl font-black text-white truncate" x-text="page.user.full_name"></div>
+                    </div>
+                </div>
+                <div class="flex items-baseline justify-between text-sm mb-1.5">
+                    <span class="text-[#c7d5e0]"><b class="text-white" x-text="page.unlocked"></b> de <span x-text="page.total"></span> conseguidos</span>
+                    <span class="font-bold text-white" x-text="Math.round(page.unlocked / page.total * 100) + ' %'"></span>
+                </div>
+                <div class="h-2 rounded-sm bg-[#0e141b] overflow-hidden">
+                    <div class="h-full rounded-sm" :style="`background:linear-gradient(90deg,#47bfff,#1a44c2);width:${page.unlocked / page.total * 100}%`"></div>
+                </div>
+                <div class="flex gap-4 mt-3 text-xs text-[#8f98a0]">
+                    <span>🥇 <b class="text-[#ffd700]" x-text="tierCount(3)"></b> oro</span>
+                    <span>🥈 <b class="text-[#c0c0c0]" x-text="tierCount(2)"></b> plata</span>
+                    <span>🥉 <b class="text-[#cd7f32]" x-text="tierCount(1)"></b> bronce</span>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="space-y-2">
+                <div class="grid grid-cols-3 bg-surface p-1 rounded-xl border border-gray-800 text-xs font-semibold">
+                    <template x-for="f in [['all', 'Todos'], ['unlocked', 'Conseguidos'], ['locked', 'Pendientes']]" :key="f[0]">
+                        <button @click="filter = f[0]" :class="filter === f[0] ? 'bg-gray-700 text-white' : 'text-gray-400'"
+                            class="py-1.5 rounded-lg" x-text="f[1]"></button>
+                    </template>
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1">
+                    <template x-for="c in categories" :key="c[0]">
+                        <button @click="category = c[0]"
+                            :class="category === c[0] ? 'bg-[#66c0f4] text-[#0e141b] border-[#66c0f4]' : 'text-gray-400 border-gray-800 bg-surface'"
+                            class="shrink-0 px-3 py-1 rounded-full border text-xs font-semibold" x-text="c[1]"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Lista -->
+            <div class="space-y-2">
+                <template x-for="a in visible" :key="a.id">
+                    <div class="flex gap-3 p-3 rounded-lg border"
+                        :class="a.unlocked ? 'bg-[#1b2838] border-[#2a475e]' : 'bg-[#15181e] border-gray-800'"
+                        :style="isRare(a) && a.unlocked ? 'box-shadow:0 0 0 1px #ffd70066, 0 0 16px #ffd70022' : ''">
+                        <div class="w-14 h-14 shrink-0 rounded-md flex items-center justify-center text-3xl bg-[#0e141b] border-2"
+                            :style="`border-color:${tileColor(a)}`">
+                            <span :class="a.unlocked ? '' : 'grayscale opacity-30'" x-text="a.icon"></span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="font-bold text-[15px] leading-tight" :class="a.unlocked ? 'text-white' : 'text-gray-300'" x-text="a.title"></div>
+                                <span x-show="isRare(a)" class="shrink-0 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#ffd70022] text-[#ffd700]"
+                                    x-text="a.rarity <= 5 ? 'Ultra raro' : 'Raro'"></span>
+                            </div>
+                            <div class="text-xs text-[#8f98a0] mt-0.5" x-text="a.description"></div>
+
+                            <!-- Niveles -->
+                            <div x-show="a.max_level > 1" class="flex flex-wrap gap-1 mt-2">
+                                <template x-for="t in a.tiers" :key="t.level">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border"
+                                        :style="t.level <= a.level
+                                            ? `color:${tierColor(t.level)};border-color:${tierColor(t.level)}66;background:${tierColor(t.level)}1a`
+                                            : 'color:#6b7280;border-color:#374151'"
+                                        x-text="(t.name || '') + ' · ' + t.goal"></span>
+                                </template>
+                            </div>
+
+                            <!-- Progreso hacia el siguiente nivel -->
+                            <div x-show="a.level < a.max_level && a.goal > 1 && !a.hidden" class="mt-2">
+                                <div class="flex justify-between text-[10px] text-[#8f98a0] mb-0.5">
+                                    <span x-text="a.level ? 'Siguiente nivel' : 'Progreso'"></span>
+                                    <span x-text="a.progress + ' / ' + a.goal"></span>
+                                </div>
+                                <div class="h-1.5 rounded-sm bg-[#0e141b] overflow-hidden">
+                                    <div class="h-full bg-[#66c0f4]" :style="`width:${a.progress / a.goal * 100}%`"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-end justify-between gap-2 mt-2 text-[10px]">
+                                <span :class="a.unlocked ? 'text-[#66c0f4]' : 'text-gray-600'"
+                                    x-text="a.unlocked ? 'Conseguido el ' + fmt(a.unlocked_at) : (a.detailed ? 'Solo en partidas en modo detallado' : (a.secret ? 'Logro secreto' : ''))"></span>
+                                <span class="text-right text-[#8f98a0] shrink-0" x-show="!a.hidden">
+                                    <span x-text="pct(a.rarity)"></span> de los jugadores
+                                    <span class="block w-16 h-1 bg-[#0e141b] rounded-sm overflow-hidden ml-auto mt-0.5">
+                                        <span class="block h-full bg-[#8f98a0]" :style="`width:${a.rarity}%`"></span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Secretos aún sin descubrir -->
+                <div x-show="hiddenCount && filter !== 'unlocked' && (category === 'all' || category === 'secretos')"
+                    class="flex gap-3 p-3 rounded-lg border border-dashed border-gray-700 bg-[#15181e]">
+                    <div class="w-14 h-14 shrink-0 rounded-md flex items-center justify-center text-3xl bg-[#0e141b] border-2 border-gray-700">❓</div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-gray-300" x-text="hiddenCount + (hiddenCount === 1 ? ' logro oculto' : ' logros ocultos')"></div>
+                        <div class="text-xs text-[#8f98a0]">Se descubrirán cuando alguien los consiga.</div>
+                    </div>
+                </div>
+
+                <div x-show="!visible.length && !(hiddenCount && filter !== 'unlocked')" class="p-6 text-center text-sm text-gray-500 italic">
+                    No hay logros en este filtro.
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+<script>
+const ACH_CATEGORIES = [
+    ['all', 'Todas'], ['constancia', 'Constancia'], ['puntuacion', 'Puntuación'], ['plenos', 'Plenos y semiplenos'],
+    ['detallado', 'Tirada a tirada'], ['competicion', 'Competición'], ['social', 'Social'], ['secretos', 'Secretos'],
+];
+
+function achievementsPage(userId) {
+    return {
+        userId, page: null, loading: true, error: '',
+        filter: 'all', category: 'all', categories: ACH_CATEGORIES,
+        goBack() {
+            if (!userId) window.location.href = '/profile';
+            else if (history.length > 1) history.back();
+            else window.location.href = '/rooms';
+        },
+        async init() {
+            checkAuth();
+            try {
+                const res = await fetch(userId ? `/api/users/${userId}/achievements` : '/api/users/me/achievements', {
+                    headers: { 'Authorization': `Bearer ${getAuthToken()}` }
+                });
+                if (res.status === 401) return logout();
+                if (!res.ok) throw new Error('No se han podido cargar los logros');
+                this.page = await res.json();
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.loading = false;
+            }
+        },
+        // Como en Steam: primero los conseguidos (el más reciente arriba), luego los pendientes del más común al más raro
+        get sorted() {
+            const a = this.page.achievements.filter(x => !x.hidden);
+            const done = a.filter(x => x.unlocked).sort((x, y) => (x.unlocked_at < y.unlocked_at ? 1 : -1));
+            const todo = a.filter(x => !x.unlocked).sort((x, y) => y.rarity - x.rarity || (y.progress / y.goal) - (x.progress / x.goal));
+            return [...done, ...todo];
+        },
+        get visible() {
+            return this.sorted.filter(a =>
+                (this.filter === 'all' || (this.filter === 'unlocked') === a.unlocked) &&
+                (this.category === 'all' || a.category === this.category));
+        },
+        get hiddenCount() { return this.page.achievements.filter(x => x.hidden).length; },
+        // Logros con niveles que están en bronce, plata u oro
+        tierCount(level) { return this.page.achievements.filter(a => a.max_level > 1 && a.level === level).length; },
+        tierColor(level) { return ACH_TIER_COLORS[level]; },
+        tileColor(a) {
+            if (!a.unlocked) return '#374151';
+            return a.max_level > 1 ? ACH_TIER_COLORS[a.level] : '#66c0f4';
+        },
+        isRare(a) { return !a.hidden && a.rarity > 0 && a.rarity <= 20; },
+        pct(v) { return String(v).replace('.', ',') + ' %'; },
+        fmt(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
+                d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        },
+    };
+}
+</script>
+<style> [x-cloak] { display: none !important; } </style>
+{% endblock %}

@@ -16,7 +16,7 @@
   const pad = n => String(n).padStart(2, '0');
 
   function parseDate(iso) {
-    // El servidor guarda fechas sin zona (UTC); se interpretan como hora local igual que el resto de la app
+    // La API manda las fechas en UTC («...Z»); el navegador las pasa a la hora local
     return new Date(iso);
   }
   const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
