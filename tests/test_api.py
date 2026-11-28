@@ -515,7 +515,7 @@ def test_handicap_top_rewards_beating_your_own_average():
 
 
 # ---------------- Logros ----------------
-from datetime import datetime as _dt, timezone as _tz
+from datetime import datetime as _dt, timezone as _tz, timedelta as _td
 from zoneinfo import ZoneInfo as _Zone
 from app import achievements as ach_engine
 
@@ -609,7 +609,8 @@ def test_new_achievements_are_announced_once():
     assert client.get("/api/users/me/achievements/unseen", headers=headers).json() == []
     headers_b = _login("b@test.com")
     unseen = client.get("/api/users/me/achievements/unseen", headers=headers_b).json()
-    assert {n["id"] for n in unseen} == {"first_game", "club_100"}
+    by_time = {"night_owl", "early_bird", "friday_13"}   # dependen de la hora a la que corre el test
+    assert {n["id"] for n in unseen} - by_time == {"first_game", "club_100"}
     assert client.get("/api/users/me/achievements/unseen", headers=headers_b).json() == []
 
 
@@ -657,3 +658,158 @@ def test_solo_games_do_not_count_as_wins_for_achievements():
     room_id, headers = _setup_room_with_two_players()
     _play(room_id, headers, [{"user_id": 1, "score": 150}])
     assert not _ach(headers)["winner"]["unlocked"]
+
+
+# ---------------- Notificaciones push ----------------
+from app import push as push_mod, notifications as notif_mod
+
+
+@pytest.fixture
+def pushes(monkeypatch):
+    """Activa las notificaciones con claves de prueba y guarda lo que se enviaría: [(endpoint, payload)]."""
+    sent = []
+    monkeypatch.setattr(push_mod, "VAPID_PUBLIC_KEY", "BPUBLICA")
+    monkeypatch.setattr(push_mod, "VAPID_PRIVATE_KEY", "privada")
+    monkeypatch.setattr(push_mod, "deliver", lambda sub, payload, ttl=0: sent.append((sub["endpoint"], payload)) or 201)
+    return sent
+
+
+def _subscribe(headers, name):
+    res = client.post("/api/push/subscriptions", headers=headers, json={
+        "endpoint": f"https://push.example/{name}", "keys": {"p256dh": "p" * 20, "auth": "a" * 16}})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def _to(sent, name):
+    return [p for e, p in sent if e == f"https://push.example/{name}"]
+
+
+def test_push_config_disabled_without_keys():
+    assert client.get("/api/push/config").json() == {"enabled": False, "public_key": None}
+
+
+def test_subscriptions_settings_and_test_message(pushes):
+    _register("movil")
+    h = _login("movil@test.com")
+    assert client.get("/api/push/config").json() == {"enabled": True, "public_key": "BPUBLICA"}
+    assert client.post("/api/push/test", headers=h).status_code == 400          # aún sin dispositivos
+    assert _subscribe(h, "movil")["devices"] == 1
+    assert _subscribe(h, "movil")["devices"] == 1                               # el mismo navegador no se duplica
+    assert client.post("/api/push/test", headers=h).json()["sent"] == 1
+    assert _to(pushes, "movil")[0]["title"] == "🎳 ¡Funciona!"
+    s = client.get("/api/push/settings", headers=h).json()
+    assert s["devices"] == 1 and all(t["enabled"] for t in s["types"]) and len(s["types"]) == len(push_mod.TYPES)
+    assert client.put("/api/push/settings", headers=h, json={"game": False}).json()["game"] is False
+    assert client.put("/api/push/settings", headers=h, json={"inventado": True}).status_code == 422
+    client.request("DELETE", "/api/push/subscriptions", headers=h, json={"endpoint": "https://push.example/movil"})
+    assert client.get("/api/push/settings", headers=h).json()["devices"] == 0
+
+
+def test_same_browser_moves_to_the_new_account(pushes):
+    _register("uno"); _register("dos")
+    _subscribe(_login("uno@test.com"), "compartido")
+    _subscribe(_login("dos@test.com"), "compartido")
+    assert client.get("/api/push/settings", headers=_login("uno@test.com")).json()["devices"] == 0
+    assert client.get("/api/push/settings", headers=_login("dos@test.com")).json()["devices"] == 1
+
+
+def test_game_notifications(pushes):
+    room_id, ha = _setup_room_with_three_players()        # A (propietario, apunta), B y C
+    hb, hc = _login("b@test.com"), _login("c@test.com")
+    _subscribe(ha, "a"); _subscribe(hb, "b"); _subscribe(hc, "c")
+    _play(room_id, ha, [{"user_id": 1, "score": 150}, {"user_id": 3, "score": 140}])   # C ya tiene partidas
+    pushes.clear()
+    # A sigue con 150 de media; B entra con 275 de puntuación y deja a C del 2.º al 3.º puesto
+    _play(room_id, ha, [{"user_id": 1, "score": 150}, {"user_id": 2, "score": 210, "strikes": 5, "spares": 3, "nickname": "Pro"}])
+    b = {p["type"]: p for p in _to(pushes, "b")}
+    assert "hiciste 210 puntos y quedaste 1.º de 2" in b["game"]["body"] and b["game"]["url"] == f"/rooms/{room_id}"
+    assert b["achievement"]["title"].endswith("¡Logro desbloqueado!")
+    assert "«Pro»" in b["nickname"]["body"]
+    assert b["record"]["title"].startswith("🏆 ¡Has batido el récord")
+    # C no ha jugado, pero B le ha adelantado en el top y se ha batido el récord de la sala
+    c = {p["type"]: p for p in _to(pushes, "c")}
+    assert c["ranking"]["title"].startswith("📉 Te han adelantado") and "B te ha adelantado" in c["ranking"]["body"]
+    assert "B ha hecho 210 puntos" in c["record"]["body"]
+    assert _to(pushes, "a") == []                      # quien apunta la partida no recibe avisos de ella
+
+
+def test_notification_settings_are_respected(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    hb = _login("b@test.com")
+    _subscribe(hb, "b")
+    client.put("/api/push/settings", headers=hb, json={"game": False, "achievement": False})
+    _play(room_id, ha, [{"user_id": 1, "score": 120}, {"user_id": 2, "score": 110}])
+    assert {p["type"] for p in _to(pushes, "b")} <= {"ranking", "record", "nickname"}
+    assert not any(p["type"] in ("game", "achievement") for p in _to(pushes, "b"))
+
+
+def test_expired_subscriptions_are_removed(monkeypatch, pushes):
+    _register("viejo")
+    h = _login("viejo@test.com")
+    _subscribe(h, "viejo")
+    monkeypatch.setattr(push_mod, "deliver", lambda sub, payload, ttl=0: 410)
+    assert client.post("/api/push/test", headers=h).json() == {"sent": 0, "failed": 1, "removed": 1}
+    assert client.get("/api/push/settings", headers=h).json()["devices"] == 0
+
+
+def test_room_notifications(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    _register("nuevo")
+    hn = _login("nuevo@test.com")
+    _subscribe(hn, "nuevo")
+    client.post(f"/api/rooms/{room_id}/members", json={"username": "nuevo"}, headers=ha)
+    client.patch(f"/api/rooms/{room_id}/members/3", json={"role": "EDITOR"}, headers=ha)
+    titles = [p["title"] for p in _to(pushes, "nuevo")]
+    assert titles == ["🚪 Te han añadido a Media", "✏️ Ahora eres editor en Media"]
+
+
+def test_reminder_settings_and_sending(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    hb = _login("b@test.com")
+    _subscribe(hb, "b")
+    assert client.put(f"/api/rooms/{room_id}/reminder", headers=hb, json={"weekday": 3, "time": "20:00"}).status_code == 403
+    assert client.put(f"/api/rooms/{room_id}/reminder", headers=ha, json={"weekday": 3, "time": "25:00"}).status_code == 422
+    assert client.put(f"/api/rooms/{room_id}/reminder", headers=ha, json={"weekday": 3, "time": "20:00"}).json() == {"weekday": 3, "time": "20:00"}
+    assert client.get(f"/api/rooms/{room_id}/reminder", headers=hb).json()["time"] == "20:00"
+    db = TestingSessionLocal()
+    try:
+        utc = lambda h, m: _dt(2026, 12, 3, h, m, tzinfo=_Zone("Europe/Madrid")).astimezone(_tz.utc).replace(tzinfo=None)  # jueves
+        assert notif_mod.send_reminders(db, utc(17, 30)) == 0          # aún falta más de 2 horas
+        assert notif_mod.send_reminders(db, utc(18, 5)) == 1
+        assert notif_mod.send_reminders(db, utc(18, 30)) == 0          # solo una vez al día
+    finally:
+        db.close()
+    assert [p["body"] for p in _to(pushes, "b")] == ["Media · a las 20:00. ¡Nos vemos en la bolera!"]
+
+
+def test_night_winner_is_announced_after_the_session(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    hb = _login("b@test.com")
+    _subscribe(ha, "a"); _subscribe(hb, "b")
+    db = TestingSessionLocal()
+    try:
+        _play_at(room_id, ha, [{"user_id": 1, "score": 100}, {"user_id": 2, "score": 150}], _dt(2026, 11, 26, 21, 0))
+        assert notif_mod.announce_nights(db, _dt(2026, 11, 26, 23, 0)) == 0   # primera vez: solo marca lo antiguo
+        _play_at(room_id, ha, [{"user_id": 1, "score": 200}, {"user_id": 2, "score": 120}], _dt(2026, 12, 3, 21, 0))
+        _play_at(room_id, ha, [{"user_id": 1, "score": 180}, {"user_id": 2, "score": 130}], _dt(2026, 12, 3, 22, 0))
+        last = _dt(2026, 12, 3, 21, 0)       # 22:00 en Madrid = 21:00 UTC
+        assert notif_mod.announce_nights(db, last + _td(minutes=60)) == 0      # la noche sigue
+        assert notif_mod.announce_nights(db, last + _td(minutes=95)) == 1
+        assert notif_mod.announce_nights(db, last + _td(minutes=200)) == 0     # ya anunciada
+    finally:
+        db.close()
+    a, b = _to(pushes, "a")[-1], _to(pushes, "b")[-1]
+    assert a["title"] == "👑 ¡Has ganado la noche en Media!" and a["type"] == "night"
+    assert b["title"] == "👑 A gana la noche en Media" and b["body"] == "Tú quedaste 2.º de 2 el jueves."
+
+
+def test_resubscribe_keeps_the_owner(pushes):
+    _register("renueva")
+    h = _login("renueva@test.com")
+    _subscribe(h, "vieja")
+    res = client.post("/api/push/resubscribe", json={"old_endpoint": "https://push.example/vieja", "subscription": {
+        "endpoint": "https://push.example/nueva", "keys": {"p256dh": "q" * 20, "auth": "b" * 16}}})
+    assert res.status_code == 200
+    client.post("/api/push/test", headers=h)
+    assert _to(pushes, "nueva") and not _to(pushes, "vieja")

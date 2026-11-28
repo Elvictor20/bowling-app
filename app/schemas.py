@@ -240,3 +240,7 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+
+class ReminderSettings(BaseModel):
+    weekday: Optional[int] = Field(default=None, ge=0, le=6)   # 0 = lunes … 6 = domingo
+    time: Optional[str] = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")

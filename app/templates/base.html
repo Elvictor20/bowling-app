@@ -3,6 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Web instalable (pantalla de inicio) y notificaciones -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b0c10">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BowlingClub">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script src="/static/js/pwa.js"></script>
     <title>Bolos Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -35,7 +45,18 @@
                 window.location.href = '/rooms';
             } else if (token) {
                 setTimeout(checkNewAchievements, 500);
+                refreshPushSubscription();
             }
+        }
+
+        // Si este navegador ya tenía las notificaciones activadas, se recuerda al servidor (una vez al día)
+        function refreshPushSubscription() {
+            try {
+                const last = +localStorage.getItem('pushRefreshedAt') || 0;
+                if (!window.BowlingPush || Date.now() - last < 24 * 3600 * 1000) return;
+                localStorage.setItem('pushRefreshedAt', Date.now());
+                BowlingPush.refresh();
+            } catch (e) { /* sin almacenamiento */ }
         }
 
         // ---- Avisos de logros (estilo Steam) ----
@@ -102,8 +123,10 @@
             } catch (e) { console.error(e); }
         }
 
-        function logout() {
+        async function logout() {
+            try { if (window.BowlingPush) await BowlingPush.forget(); } catch (e) { /* sin red */ }
             localStorage.removeItem('token');
+            localStorage.removeItem('pushRefreshedAt');
             window.location.href = '/';
         }
     </script>

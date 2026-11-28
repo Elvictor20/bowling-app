@@ -116,6 +116,71 @@
         </form>
     </div>
 
+    <!-- Notificaciones -->
+    <div x-show="!loading && user" class="bg-surface rounded-3xl border border-gray-800 shadow-xl p-6 space-y-4" x-cloak>
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Notificaciones</h3>
+            <span x-show="pushState === 'on'" class="text-xs font-semibold text-green-400">● Activadas aquí</span>
+        </div>
+
+        <div x-show="pushMsg" class="px-4 py-3 rounded-xl text-sm border" x-text="pushMsg"
+            :class="pushMsgOk ? 'bg-green-900/30 border-green-500/30 text-green-300' : 'bg-red-900/30 border-red-500/30 text-red-300'"></div>
+
+        <p x-show="pushConfig && !pushConfig.enabled" class="text-sm text-gray-400">
+            Las notificaciones todavía no están activadas en el servidor.
+        </p>
+
+        <template x-if="pushConfig && pushConfig.enabled">
+            <div class="space-y-4">
+                <!-- iPhone sin instalar -->
+                <div x-show="pushState === 'ios-needs-install'" class="bg-background rounded-2xl border border-gray-800 p-4 text-sm text-gray-300 space-y-2">
+                    <p class="font-semibold text-gray-100">Para recibir avisos en el iPhone, añade BowlingClub a tu pantalla de inicio:</p>
+                    <ol class="list-decimal pl-5 space-y-1 text-gray-400">
+                        <li>Pulsa el botón <b class="text-gray-200">Compartir</b> <span class="inline-block border border-gray-600 rounded px-1 text-xs">⬆︎</span> de Safari.</li>
+                        <li>Elige <b class="text-gray-200">Añadir a pantalla de inicio</b> (deja activado «Abrir como app web» si aparece).</li>
+                        <li>Abre <b class="text-gray-200">BowlingClub</b> desde el icono nuevo y vuelve a esta sección.</li>
+                    </ol>
+                    <p class="text-xs text-gray-500">Hace falta iOS 16.4 o posterior.</p>
+                </div>
+                <p x-show="pushState === 'unsupported'" class="text-sm text-gray-400">
+                    Este navegador no permite notificaciones. Prueba con Chrome, Firefox o Safari actualizados.
+                </p>
+                <div x-show="pushState === 'denied'" class="text-sm text-gray-400 space-y-1">
+                    <p class="text-gray-200 font-semibold">Has bloqueado las notificaciones en este dispositivo.</p>
+                    <p><b class="text-gray-300">iPhone:</b> Ajustes → Notificaciones → BowlingClub → Permitir notificaciones.</p>
+                    <p><b class="text-gray-300">Android:</b> mantén pulsado el icono de BowlingClub (o el candado de la barra de direcciones en Chrome) → Notificaciones → Permitir.</p>
+                </div>
+                <button x-show="pushState === 'off'" @click="enablePush()" :disabled="pushBusy"
+                    class="w-full py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold disabled:opacity-50">
+                    <span x-text="pushBusy ? 'Activando...' : '🔔 Activar notificaciones en este dispositivo'"></span>
+                </button>
+                <div x-show="pushState === 'on'" class="flex gap-2">
+                    <button @click="testPush()" :disabled="pushBusy" class="flex-1 py-2.5 rounded-full border border-purple-500/40 text-primary font-semibold bg-purple-600/10 text-sm disabled:opacity-50">Enviar prueba</button>
+                    <button @click="disablePush()" :disabled="pushBusy" class="flex-1 py-2.5 rounded-full border border-gray-700 text-gray-300 font-semibold text-sm disabled:opacity-50">Desactivar aquí</button>
+                </div>
+                <p x-show="pushSettings && pushSettings.devices" class="text-xs text-gray-500"
+                    x-text="'Recibes avisos en ' + (pushSettings ? pushSettings.devices : 0) + (pushSettings && pushSettings.devices === 1 ? ' dispositivo.' : ' dispositivos.')"></p>
+
+                <!-- Qué avisos -->
+                <div x-show="pushSettings && (pushSettings.devices || pushState === 'on')" class="divide-y divide-gray-800">
+                    <template x-for="t in (pushSettings ? pushSettings.types : [])" :key="t.id">
+                        <label class="flex items-center gap-3 py-3 cursor-pointer">
+                            <span class="text-xl w-7 text-center" x-text="t.icon"></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-sm font-semibold text-gray-100" x-text="t.label"></span>
+                                <span class="block text-xs text-gray-500" x-text="t.description"></span>
+                            </span>
+                            <input type="checkbox" class="sr-only" :checked="t.enabled" @change="togglePushType(t, $event.target.checked)">
+                            <span class="w-11 h-6 rounded-full relative transition shrink-0" :class="t.enabled ? 'bg-primary' : 'bg-gray-700'">
+                                <span class="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" :class="t.enabled ? 'left-[22px]' : 'left-0.5'"></span>
+                            </span>
+                        </label>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+
     <!-- Contraseña -->
     <div x-show="!loading && user" class="bg-surface rounded-3xl border border-gray-800 shadow-xl p-6" x-cloak>
         <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Contraseña</h3>
@@ -136,6 +201,60 @@ function profileData() {
         loading: true,
         user: null,
         ach: null,
+        pushConfig: null,
+        pushSettings: null,
+        pushState: null,
+        pushBusy: false,
+        pushMsg: '',
+        pushMsgOk: true,
+        async loadPush() {
+            try {
+                this.pushConfig = await (await fetch('/api/push/config')).json();
+                if (!this.pushConfig.enabled) return;
+                this.pushState = window.BowlingPush ? await BowlingPush.state() : 'unsupported';
+                const res = await fetch('/api/push/settings', { headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
+                if (res.ok) this.pushSettings = await res.json();
+            } catch (e) { console.error(e); }
+        },
+        flashPush(msg, ok = true) {
+            this.pushMsg = msg; this.pushMsgOk = ok;
+            setTimeout(() => { if (this.pushMsg === msg) this.pushMsg = ''; }, 6000);
+        },
+        enablePush() {
+            // Sin esperas antes de pedir permiso: iOS solo lo permite justo al tocar el botón
+            this.pushBusy = true;
+            BowlingPush.enable(this.pushConfig.public_key)
+                .then(() => { this.flashPush('Listo: te llegarán los avisos a este dispositivo.'); return this.loadPush(); })
+                .catch(e => {
+                    if (e.message === 'denied') this.pushState = 'denied';
+                    else if (e.message !== 'dismissed') this.flashPush(e.message || 'No se han podido activar', false);
+                })
+                .finally(() => { this.pushBusy = false; });
+        },
+        async disablePush() {
+            this.pushBusy = true;
+            try { await BowlingPush.disable(); this.flashPush('Notificaciones desactivadas en este dispositivo.'); await this.loadPush(); }
+            catch (e) { this.flashPush('No se han podido desactivar', false); }
+            finally { this.pushBusy = false; }
+        },
+        async testPush() {
+            this.pushBusy = true;
+            try {
+                const res = await fetch('/api/push/test', { method: 'POST', headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'No se ha podido enviar');
+                this.flashPush(data.sent ? 'Enviada. Debería llegarte en unos segundos.' : 'No se ha podido entregar. Prueba a desactivar y activar de nuevo.', !!data.sent);
+            } catch (e) { this.flashPush(e.message, false); }
+            finally { this.pushBusy = false; }
+        },
+        async togglePushType(t, value) {
+            t.enabled = value;
+            const res = await fetch('/api/push/settings', {
+                method: 'PUT', headers: { 'Authorization': `Bearer ${getAuthToken()}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ [t.id]: value })
+            });
+            if (!res.ok) { t.enabled = !value; this.flashPush('No se ha podido guardar', false); }
+        },
         recentAchievements() {
             if (!this.ach) return [];
             return this.ach.achievements.filter(a => a.unlocked).sort((x, y) => (x.unlocked_at < y.unlocked_at ? 1 : -1)).slice(0, 5);
@@ -236,6 +355,7 @@ function profileData() {
                     headers: { 'Authorization': `Bearer ${getAuthToken()}` }
                 });
                 if (ach.ok) this.ach = await ach.json();
+                this.loadPush();
             } catch (e) {
                 console.error(e);
             } finally {
