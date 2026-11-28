@@ -136,6 +136,19 @@ class RoomSettings(Base):
     last_reminder_date = Column(Date, nullable=True)
 
 
+class ScheduledGame(Base):
+    """Próxima partida de una sala: día, hora y sitio que fija un editor o el propietario."""
+    __tablename__ = "scheduled_games"
+
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), primary_key=True)  # una por sala
+    starts_at = Column(DateTime, nullable=False)       # UTC
+    place = Column(String, nullable=True)
+    note = Column(String, nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    reminder_sent = Column(Boolean, nullable=False, default=False)
+
+
 class NightAnnouncement(Base):
     """Noches de bolos cuyo ganador ya se ha anunciado."""
     __tablename__ = "night_announcements"

@@ -1,9 +1,11 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+import datetime
 import math
 from typing import List, Literal, Optional
 from .. import achievements, models, notifications, schemas, auth, database
 from sqlalchemy import func, desc, asc
+from ..timeutil import APP_TIMEZONE
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
@@ -349,3 +351,89 @@ def put_reminder(room_id: int, data: schemas.ReminderSettings, current_user: mod
     db.add(rs)
     db.commit()
     return {"weekday": rs.weekday, "time": rs.time}
+
+
+# ---------- próxima partida ----------
+SHOW_AFTER_START = 3 * 3600          # una partida fijada se sigue enseñando 3 horas después de empezar
+
+
+def _membership(db, room_id, user_id):
+    return db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == user_id).first()
+
+
+def _to_utc_naive(value: datetime.datetime) -> datetime.datetime:
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=APP_TIMEZONE)
+    return value.astimezone(datetime.timezone.utc).replace(tzinfo=None, second=0, microsecond=0)
+
+
+def _scheduled_out(db, game):
+    author = db.get(models.User, game.created_by) if game.created_by else None
+    return {"starts_at": game.starts_at, "place": game.place, "note": game.note,
+            "created_by": author.full_name if author else None, "updated_at": game.updated_at}
+
+
+def _upcoming(db, room_id):
+    game = db.get(models.ScheduledGame, room_id)
+    now = datetime.datetime.utcnow()
+    if game and (now - game.starts_at).total_seconds() > SHOW_AFTER_START:
+        return None
+    return game
+
+
+@router.get("/{room_id}/next-game", response_model=Optional[schemas.ScheduledGameOut])
+def get_next_game(room_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    if not _membership(db, room_id, current_user.id):
+        raise HTTPException(status_code=403, detail="Not authorized")
+    game = _upcoming(db, room_id)
+    return _scheduled_out(db, game) if game else None
+
+
+@router.put("/{room_id}/next-game", response_model=schemas.ScheduledGameOut)
+def put_next_game(room_id: int, data: schemas.ScheduledGameIn, background_tasks: BackgroundTasks,
+                  current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Fija o cambia la próxima partida (propietario y editores) y avisa a la sala."""
+    membership = _membership(db, room_id, current_user.id)
+    if not membership or membership.role == models.RoleEnum.VIEWER:
+        raise HTTPException(status_code=403, detail="Solo el propietario y los editores pueden fijar la partida")
+    starts_at = _to_utc_naive(data.starts_at)
+    now = datetime.datetime.utcnow()
+    if starts_at <= now:
+        raise HTTPException(status_code=422, detail="La partida tiene que ser en el futuro")
+    if starts_at > now + datetime.timedelta(days=366):
+        raise HTTPException(status_code=422, detail="Como mucho, con un año de antelación")
+    previous = _upcoming(db, room_id)
+    game = db.get(models.ScheduledGame, room_id) or models.ScheduledGame(room_id=room_id)
+    if previous is None:
+        change = "new"
+    elif previous.starts_at != starts_at or (previous.place or "") != (data.place or ""):
+        change = "moved"
+    else:
+        change = None                      # solo cambia la nota: no hace falta molestar a nadie
+    if game.starts_at != starts_at:
+        game.reminder_sent = False
+    game.starts_at, game.place, game.note = starts_at, data.place, data.note
+    game.created_by, game.updated_at = current_user.id, now
+    db.add(game)
+    db.commit()
+    if change:
+        room = db.get(models.Room, room_id)
+        notifications.scheduled_game_set(db, room, game, current_user, change, background_tasks)
+    return _scheduled_out(db, game)
+
+
+@router.delete("/{room_id}/next-game", status_code=204)
+def delete_next_game(room_id: int, background_tasks: BackgroundTasks,
+                     current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    membership = _membership(db, room_id, current_user.id)
+    if not membership or membership.role == models.RoleEnum.VIEWER:
+        raise HTTPException(status_code=403, detail="Solo el propietario y los editores pueden cancelar la partida")
+    game = db.get(models.ScheduledGame, room_id)
+    if not game:
+        raise HTTPException(status_code=404, detail="No hay ninguna partida fijada")
+    upcoming = _upcoming(db, room_id) is not None and game.starts_at > datetime.datetime.utcnow()
+    room = db.get(models.Room, room_id)
+    if upcoming:
+        notifications.scheduled_game_set(db, room, game, current_user, "canceled", background_tasks)
+    db.delete(game)
+    db.commit()

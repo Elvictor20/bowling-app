@@ -34,6 +34,7 @@ TYPES = [
     ("record", "🏆", "Récord de la sala", "Cuando alguien bate el récord de puntuación de una sala"),
     ("nickname", "🏷️", "Motes", "Cuando te ponen un mote"),
     ("room", "🚪", "Salas y permisos", "Cuando te añaden a una sala o te cambian el rol"),
+    ("schedule", "📅", "Próxima partida", "Cuando fijan, cambian o cancelan el día y la hora de la próxima partida"),
     ("reminder", "⏰", "Recordatorio", "El día de bolos de tus salas, 2 horas antes de la quedada"),
 ]
 TYPE_IDS = [t[0] for t in TYPES]
