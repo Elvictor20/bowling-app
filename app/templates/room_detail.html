@@ -45,9 +45,11 @@
             <template x-for="t in tops" :key="t.by">
                 <button @click="selectTop(t.by)"
                     :class="topBy === t.by ? 'bg-primary text-white border-primary' : 'bg-surface text-gray-400 border-gray-800 hover:text-gray-200'"
-                    class="py-2 px-0.5 rounded-xl border text-[11px] font-semibold transition flex flex-col items-center gap-0.5 min-w-0">
+                    class="pt-2 pb-1.5 px-0.5 rounded-xl border text-[11px] font-semibold transition flex flex-col items-center gap-0.5 min-w-0">
                     <span class="text-base leading-none" x-text="t.icon"></span>
                     <span x-text="t.label"></span>
+                    <span class="text-[9px] font-medium leading-tight text-center"
+                        :class="topBy === t.by ? 'text-purple-100' : 'text-gray-500'" x-text="t.hint"></span>
                 </button>
             </template>
         </div>
@@ -281,13 +283,15 @@
             leaderboard: [],
             topBy: 'average',
             tops: [
-                { by: 'average', icon: '⭐', label: 'Puntuación', unit: '',
+                { by: 'average', icon: '⭐', label: 'Puntuación', hint: 'Media por partida', unit: '',
                   note: 'Puntuación = (puntos + 5 por semipleno + 10 por pleno) ÷ partidas jugadas' },
-                { by: 'strikes', icon: '🎳', label: 'Plenos', unit: 'plenos', note: '' },
-                { by: 'spares', icon: '🔲', label: 'Semiplenos', unit: 'semiplenos', note: '' },
-                { by: 'handicap', icon: '⚖️', label: 'Hándicap', unit: '',
+                { by: 'strikes', icon: '🎳', label: 'Plenos', hint: 'Nº de plenos', unit: 'plenos',
+                  note: 'Ordenado por el número total de plenos que ha hecho cada uno en la sala.' },
+                { by: 'spares', icon: '🔲', label: 'Semiplenos', hint: 'Nº de semiplenos', unit: 'semiplenos',
+                  note: 'Ordenado por el número total de semiplenos que ha hecho cada uno en la sala.' },
+                { by: 'handicap', icon: '⚖️', label: 'Hándicap', hint: 'Superar tu media', unit: '',
                   note: 'Media de puntos + hándicap. El hándicap es el 90 % de lo que te falta para 200 de media, calculado con tus partidas anteriores: premia superar tu propia media. La primera partida va sin hándicap.' },
-                { by: 'wins', icon: '🏆', label: 'Victorias', unit: 'victorias',
+                { by: 'wins', icon: '🏆', label: 'Victorias', hint: 'Partidas ganadas', unit: 'victorias',
                   note: 'Gana quien hace más puntos + 5 por semipleno + 10 por pleno en la partida. No cuentan las partidas de un solo jugador.' },
             ],
             currentTop() { return this.tops.find(t => t.by === this.topBy); },
