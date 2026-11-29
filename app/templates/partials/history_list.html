@@ -1,0 +1,48 @@
+{# Historial de partidas de la sala, con clases bc-h* que cada estilo pinta a su manera #}
+<div class="bc-history">
+    <template x-for="game in games" :key="game.id">
+        <article class="bc-hgame">
+            <button type="button" class="bc-hgame-head" @click="if (game.isDetailed) game.expanded = !game.expanded" :aria-expanded="game.expanded ? 'true' : 'false'">
+                <span class="bc-hgame-date" x-text="new Date(game.played_at).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })"></span>
+                <span class="bc-hgame-time" x-text="new Date(game.played_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })"></span>
+                <span class="bc-hgame-mode" x-text="game.isDetailed ? (game.expanded ? 'Ocultar tiradas' : 'Ver tiradas') : 'Modo rápido'"></span>
+            </button>
+            <p x-show="game.winner && game.scores.length > 1" class="bc-hgame-winner">Gana <b x-text="game.winner?.user.full_name"></b></p>
+            <ol class="bc-hrows">
+                <template x-for="sc in game.scores" :key="sc.id">
+                    <li class="bc-hrow" :class="sc.rank === 1 ? 'is-first' : ''">
+                        <span class="bc-hrow-rank" x-text="sc.rank + '.º'"></span>
+                        <span class="bc-hrow-name" x-text="sc.user.full_name"></span>
+                        <span class="bc-hrow-marks" :title="sc.strikes + ' plenos, ' + sc.spares + ' semiplenos'"><span x-text="sc.strikes"></span> X · <span x-text="sc.spares"></span> /</span>
+                        <span class="bc-hrow-score" x-text="sc.score"></span>
+                    </li>
+                </template>
+            </ol>
+            <div x-show="game.isDetailed && game.expanded" x-cloak class="bc-hframes">
+                <template x-for="sc in game.scores" :key="'f' + sc.id">
+                    <div class="bc-hframes-player">
+                        <div class="bc-hframes-name"><span x-text="sc.user.full_name"></span> · <b x-text="sc.score"></b></div>
+                        <div class="bc-hframes-scroll">
+                            <table class="bc-frames" x-show="sc.frames_data && sc.frames_data.length">
+                                <thead><tr><template x-for="f in 10"><th x-text="f"></th></template></tr></thead>
+                                <tbody><tr>
+                                    <template x-for="(frame, i) in sc.frames_data">
+                                        <td>
+                                            <div class="bc-frames-rolls">
+                                                <span x-text="frame.roll1"></span><span x-text="frame.roll2"></span>
+                                                <template x-if="i === 9"><span x-text="frame.roll3"></span></template>
+                                            </div>
+                                            <div class="bc-frames-total" x-text="frame.score"></div>
+                                        </td>
+                                    </template>
+                                </tr></tbody>
+                            </table>
+                            <p x-show="!sc.frames_data || !sc.frames_data.length" class="bc-muted" style="font-size:12px">Sin tiradas apuntadas.</p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </article>
+    </template>
+    <p x-show="games.length === 0" class="bc-empty">Aún no hay partidas. Apunta la primera con el botón «+».</p>
+</div>

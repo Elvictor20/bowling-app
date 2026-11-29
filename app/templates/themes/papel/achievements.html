@@ -1,0 +1,16 @@
+<div class="space-y-4">
+    <button @click="goBack()" class="bc-link text-sm">‹ <span x-text="userId ? 'Volver' : 'Perfil'"></span></button>
+    <p x-show="loading" class="text-center py-10 kalam text-lg">Buscando la hoja de logros…</p>
+    <p x-show="error" class="bc-empty" x-text="error"></p>
+    <template x-if="page">
+        <div class="space-y-4">
+            <section>
+                <div class="text-xs font-semibold red">Logros de</div>
+                <h1 class="m-0 text-[40px] leading-tight" x-text="page.user.full_name"></h1>
+                <p class="m-0 kalam text-xl" style="color:#1D4ED8"><b x-text="page.unlocked"></b> de <span x-text="page.total"></span> tachados · <span x-text="tierCount(3)"></span> oro, <span x-text="tierCount(2)"></span> plata, <span x-text="tierCount(1)"></span> bronce</p>
+                <div class="flex gap-1 mt-2 flex-wrap"><template x-for="i in page.total" :key="i"><span class="w-3.5 h-3.5 border" :style="i <= page.unlocked ? 'background:#1D4ED8;border-color:#1D4ED8' : 'border-color:#9AA0AA;background:#fff'"></span></template></div>
+            </section>
+            {% include "partials/ach_list.html" %}
+        </div>
+    </template>
+</div>

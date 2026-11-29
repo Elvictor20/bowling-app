@@ -1,0 +1,21 @@
+<div class="space-y-4">
+    <div class="flex items-center justify-between pt-1">
+        <h1 class="m-0 text-[16px] uppercase" style="text-shadow:3px 3px 0 #E4002B">Mis salas</h1>
+        <button @click="showModal = true" class="bc-btn-solid px text-[10px]">Nueva</button>
+    </div>
+    <p x-show="loading" class="px text-[10px] text-center py-10 blink">Cargando…</p>
+    <div class="flex flex-col gap-3" x-show="!loading" x-cloak>
+        <template x-for="(room, i) in rooms" :key="room.id">
+            <a :href="`/rooms/${room.id}`" class="pixel-box flex items-center gap-3 p-3 no-underline"  :style="`color:#fff;${i % 2 ? 'border-color:#3CB043' : ''}`">
+                <span class="px text-[11px]" :style="i % 2 ? 'color:#3CB043' : 'color:#FFC800'" x-text="'P' + (i + 1)"></span>
+                <div class="flex-1 min-w-0">
+                    <div class="px text-[11px] leading-relaxed truncate uppercase" x-text="room.name"></div>
+                    <div class="text-[13px] font-semibold" style="color:#9FAAD6" x-text="'Desde el ' + new Date(room.created_at).toLocaleDateString('es-ES')"></div>
+                </div>
+                <span class="px text-[12px]" style="color:#FFC800">▶</span>
+            </a>
+        </template>
+        <p x-show="rooms.length === 0" class="bc-empty px text-[10px] leading-loose">Ninguna sala.<br>Pulsa «Nueva» para jugar.</p>
+    </div>
+    {% include "partials/rooms_modal.html" %}
+</div>

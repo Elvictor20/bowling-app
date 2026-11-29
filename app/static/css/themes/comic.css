@@ -1,0 +1,28 @@
+/* Cómic: viñetas con borde gordo, sombra dura y trama de puntos */
+.theme-comic {
+  --bg: #FFE14D; --surface: #FFFFFF; --surface-2: #FFF6C8; --border: #111111; --text: #111111; --text-2: #222222; --muted: #3d3d3d; --faint: #555555;
+  --primary: #FF2E88; --on-primary: #FFFFFF; --primary-text: #D1145F; --primary-soft: rgba(255,46,136,.18); --accent: #29B6F6;
+  --radius: 10px; --radius-lg: 4px; --radius-btn: 6px; --font-body: 'Rubik', system-ui, sans-serif; --font-display: 'Bangers', 'Rubik', sans-serif;
+  --shadow: 5px 5px 0 #111; --card-shadow: 5px 5px 0 #111; --scrim: rgba(17,17,17,.55); --error: #b0002e; --ok: #0a6b2e;
+}
+body.theme-comic { background-image: radial-gradient(rgba(0,0,0,.13) 1.3px, transparent 1.6px); background-size: 9px 9px; }
+.theme-comic h1, .theme-comic h2, .theme-comic h3 { font-weight: 400; letter-spacing: 1px; }
+.theme-comic .bg-surface.border, .theme-comic .bg-surface[class*="border-"], .theme-comic .bc-card { border-width: 3px; border-color: #111; }
+.theme-comic .bangers { font-family: 'Bangers', sans-serif; font-weight: 400; letter-spacing: 1px; }
+.theme-comic .outline-white { color: #fff; text-shadow: 3px 0 0 #111, -3px 0 0 #111, 0 3px 0 #111, 0 -3px 0 #111, 3px 3px 0 #111, -3px 3px 0 #111, 3px -3px 0 #111, -3px -3px 0 #111, 6px 7px 0 #FF2E88; }
+.theme-comic .panel { background: #fff; border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+.theme-comic .burst { clip-path: polygon(50% 0, 61% 18%, 80% 6%, 78% 28%, 100% 30%, 84% 46%, 98% 64%, 76% 66%, 82% 90%, 61% 78%, 50% 100%, 39% 80%, 18% 92%, 22% 68%, 0 66%, 14% 48%, 2% 28%, 22% 28%, 18% 6%, 39% 18%); }
+.theme-comic .bc-btn, .theme-comic .bc-btn-solid, .theme-comic .bc-btn-ghost { border: 3px solid #111; box-shadow: 3px 3px 0 #111; }
+.theme-comic .bc-input { border: 2.5px solid #111; }
+.theme-comic .bc-auth-card { border: 3px solid #111; }
+.theme-comic .bc-chip { border: 2.5px solid #111; background: #fff; color: #111; }
+.theme-comic .bc-chip.is-on { background: #111; color: #FFE14D; border-color: #111; }
+.theme-comic .ach-toast { border: 3px solid #111; }
+.theme-comic .bc-hgame, .theme-comic .ach-item, .theme-comic .ach-filter, .theme-comic .bc-sheet { border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+.theme-comic .bc-hgame-date { font-family: 'Bangers', sans-serif; font-weight: 400; font-size: 22px; letter-spacing: 1px; }
+.theme-comic .bc-hrow-score { font-family: 'Bangers', sans-serif; font-weight: 400; font-size: 22px; }
+.theme-comic .bc-hrow.is-first { background: #FFE14D; margin: 0 -6px; padding: 2px 6px; }
+.theme-comic .ach-tile { border: 3px solid #111 !important; }
+.theme-comic .ach-item.is-unlocked .ach-tile { background: #FFE14D; }
+.theme-comic .bc-empty { border: 3px dashed #111; background: #fff; }
+.theme-comic .bc-menu-panel { border: 3px solid #111; }

@@ -1,0 +1,65 @@
+<div class="space-y-4 pb-2">
+    <section>
+        <div class="text-xs font-semibold red">Sala</div>
+        <h1 class="m-0 text-[42px] leading-[1.05] break-words" x-text="roomName"></h1>
+        <svg aria-hidden="true" width="250" height="10" viewBox="0 0 250 10"><path d="M2 6 C 60 2, 120 9, 180 4 S 240 6, 248 3" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div class="flex flex-wrap gap-2 mt-1">
+            <button x-show="reminder.weekday !== null || myRole === 'OWNER'" x-cloak @click="myRole === 'OWNER' && openReminder()" class="bc-chip" x-text="reminder.weekday !== null ? 'Los ' + WEEKDAYS_PL[reminder.weekday] + ' a las ' + reminder.time : 'Poner día de bolos'"></button>
+            <button x-show="myRole === 'OWNER'" x-cloak @click="showInviteModal = true" class="bc-chip">Invitar</button>
+        </div>
+    </section>
+
+    <section x-show="nextGame" x-cloak class="postit mx-2 px-4 pt-4 pb-3">
+        <div class="kalam text-[15px]" style="color:#6B5A00">Próxima partida</div>
+        <div class="kalam font-bold text-[26px] leading-tight" x-text="nextGame && whenLabel(nextGame.starts_at)"></div>
+        <div class="kalam text-[17px]" x-text="nextGame && ((nextGame.place ? nextGame.place + '. ' : '') + countdown(nextGame.starts_at))"></div>
+        <div x-show="nextGame && nextGame.note" class="kalam text-[15px] mt-1" x-text="nextGame && '— ' + nextGame.note"></div>
+    </section>
+    <div x-show="nextGame" x-cloak class="flex gap-2">
+        <button @click="shareWhatsApp()" class="bc-btn-ghost flex-1" style="border:2px solid #1D4ED8;color:#1D4ED8;background:#fff">WhatsApp</button>
+        <button x-show="canEdit()" @click="openSchedule()" class="bc-btn-ghost flex-1" style="border:2px solid #2E3440;background:#fff">Cambiar</button>
+        <button x-show="canEdit()" @click="cancelNextGame()" class="bc-btn-ghost" style="border:2px solid #C8332B;color:#C8332B;background:#fff" aria-label="Cancelar la partida">✕</button>
+    </div>
+    <button x-show="!nextGame && canEdit()" x-cloak @click="openSchedule()" class="w-full p-3 kalam text-lg" style="border:2px dashed #9AA0AA;background:rgba(255,255,255,.7);color:#1D4ED8;border-radius:6px">+ Apuntar la próxima partida</button>
+
+    <nav aria-label="Secciones de la sala" class="flex" style="border-bottom:2px solid #C8332B">
+        <template x-for="t in [['leaderboard','Top'],['history','Historial'],['stats','Estadísticas']]" :key="t[0]">
+            <button type="button" @click="activeTab = t[0]" class="px-4 py-2 text-[15px]" :style="activeTab === t[0] ? 'border:2px solid #C8332B;border-bottom:none;background:#fff;color:#C8332B;font-weight:700;margin-bottom:-2px' : 'color:#7A7F88;font-weight:600;background:none;border:none'" x-text="t[1]"></button>
+        </template>
+    </nav>
+
+    <div x-show="activeTab === 'leaderboard'" class="space-y-2">
+        <div class="flex gap-1.5">
+            <template x-for="t in tops" :key="t.by"><button @click="selectTop(t.by)" class="bc-chip flex-1 px-1" :class="topBy === t.by ? 'is-on' : ''" x-text="t.label"></button></template>
+        </div>
+        <table class="w-full border-collapse mt-2" style="background:rgba(255,255,255,.85)">
+            <thead>
+                <tr class="text-xs font-bold text-left red">
+                    <th class="px-1.5 py-1" style="border:1.5px solid #C8332B;width:30px">N.º</th>
+                    <th class="px-2 py-1" style="border:1.5px solid #C8332B">Jugador</th>
+                    <th class="px-1 py-1 text-center" style="border:1.5px solid #C8332B;width:34px">X</th>
+                    <th class="px-1 py-1 text-center" style="border:1.5px solid #C8332B;width:34px">/</th>
+                    <th class="px-1 py-1 text-center" style="border:1.5px solid #C8332B;width:64px" x-text="{average: 'Media', strikes: 'Plenos', spares: 'Semipl.', wins: 'Victorias'}[topBy]"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="entry in leaderboard" :key="entry.user_id">
+                    <tr class="kalam" style="color:#1D4ED8" :class="!entry.games_played && 'opacity-60'">
+                        <td class="text-center font-bold text-xl" style="border:1.5px solid #E3A7A2" x-text="entry.rank || '–'"></td>
+                        <td class="px-2 py-0.5 leading-tight" style="border:1.5px solid #E3A7A2">
+                            <span class="font-bold text-[21px]" :class="entry.rank === 1 ? 'marker' : ''" x-text="entry.full_name"></span>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs ml-1" style="color:#6A707C;font-family:var(--font-body)" :aria-label="'Permisos de ' + entry.full_name">⚙</button>
+                            <span class="block text-[13px]" style="color:#5B6170" x-text="entry.nickname || (entry.games_played ? entry.games_played + ' partidas' : 'sin jugar')"></span>
+                        </td>
+                        <td class="text-center text-lg" style="border:1.5px solid #E3A7A2" x-text="entry.total_strikes"></td>
+                        <td class="text-center text-lg" style="border:1.5px solid #E3A7A2" x-text="entry.total_spares"></td>
+                        <td class="text-center font-bold text-[22px]" style="border:1.5px solid #E3A7A2;color:#2E3440" x-text="valueEs(entry)"></td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+        <p x-show="leaderboard.length && currentTop().note" class="text-xs m-0" style="color:#6A707C" x-text="'X plenos, / semiplenos. ' + currentTop().note"></p>
+    </div>
+    <div x-show="activeTab === 'history'" x-cloak>{% include "partials/history_list.html" %}</div>
+    <div x-show="activeTab === 'stats'" x-cloak>{% include "partials/room_stats.html" %}</div>
+</div>

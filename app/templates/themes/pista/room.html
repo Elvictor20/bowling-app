@@ -1,0 +1,58 @@
+<div class="space-y-4 px-1 pb-2">
+    <section>
+        <h1 class="m-0 text-[44px] leading-[.95] break-words" x-text="roomName"></h1>
+        <p class="mt-2 mb-0 text-sm font-medium" style="color:#5A4428" x-text="games.length + (games.length === 1 ? ' partida, ' : ' partidas, ') + members.length + ' jugadores'"></p>
+        <div class="flex flex-wrap gap-2 mt-2">
+            <button x-show="reminder.weekday !== null || myRole === 'OWNER'" x-cloak @click="myRole === 'OWNER' && openReminder()" class="bc-chip" x-text="reminder.weekday !== null ? 'Los ' + WEEKDAYS_PL[reminder.weekday] + ' a las ' + reminder.time : 'Poner día de bolos'"></button>
+            <button x-show="myRole === 'OWNER'" x-cloak @click="showInviteModal = true" class="bc-chip">Invitar</button>
+        </div>
+    </section>
+
+    <section x-show="nextGame" x-cloak class="rounded-2xl px-3.5 pb-3.5 overflow-hidden" style="background:#FBF3E4;box-shadow:0 2px 0 #C9A574">
+        <div class="pin-stripes -mx-3.5 mb-2.5" aria-hidden="true"><i></i><i></i></div>
+        <div class="flex items-baseline justify-between gap-2">
+            <div class="min-w-0">
+                <div class="text-[13px] font-semibold" style="color:#C8102E">Próxima partida</div>
+                <div class="text-[22px] font-extrabold leading-tight" x-text="nextGame && whenLabel(nextGame.starts_at)"></div>
+                <div class="text-[13px] truncate" style="color:#5A4428" x-text="nextGame && (nextGame.place || 'Sin sitio fijado')"></div>
+            </div>
+            <div class="text-right shrink-0"><div class="text-[30px] font-extrabold leading-none" x-text="nextGame && daysBig(nextGame.starts_at)"></div><div class="text-xs" style="color:#5A4428" x-text="nextGame && daysWord(nextGame.starts_at)"></div></div>
+        </div>
+        <p x-show="nextGame && nextGame.note" class="text-xs italic mt-2 mb-0" style="color:#6B5233" x-text="nextGame && '“' + nextGame.note + '”'"></p>
+        <div class="flex gap-2 mt-3">
+            <button @click="shareWhatsApp()" class="bc-btn-ghost flex-1" style="border-color:#13304A">WhatsApp</button>
+            <button x-show="canEdit()" @click="openSchedule()" class="bc-btn-solid flex-1">Cambiar</button>
+            <button x-show="canEdit()" @click="cancelNextGame()" class="bc-btn-ghost" style="border-color:#13304A" aria-label="Cancelar la partida">✕</button>
+        </div>
+    </section>
+    <button x-show="!nextGame && canEdit()" x-cloak @click="openSchedule()" class="w-full p-3 rounded-2xl text-sm font-bold" style="border:1.5px dashed #B48A55;color:#13304A;background:rgba(251,243,228,.5)">Fijar la próxima partida</button>
+
+    <nav aria-label="Secciones de la sala" class="flex gap-6 pt-1 text-base">
+        <template x-for="t in [['leaderboard','Top'],['history','Historial'],['stats','Estadísticas']]" :key="t[0]">
+            <button type="button" @click="activeTab = t[0]" class="bc-tab" :class="activeTab === t[0] ? 'is-on' : ''" x-text="t[1]"></button>
+        </template>
+    </nav>
+
+    <div x-show="activeTab === 'leaderboard'" class="space-y-3">
+        <div class="flex gap-1.5">
+            <template x-for="t in tops" :key="t.by"><button @click="selectTop(t.by)" class="bc-chip flex-1 px-1" :class="topBy === t.by ? 'is-on' : ''" x-text="t.label"></button></template>
+        </div>
+        <ol class="list-none m-0 p-0 rounded-2xl overflow-hidden" style="background:#FBF3E4;box-shadow:0 2px 0 #C9A574">
+            <template x-for="(entry, i) in leaderboard" :key="entry.user_id">
+                <li class="flex items-center gap-3 px-3.5 py-2.5" :style="i ? 'border-top:1px solid #E6D3B3' : ''" :class="!entry.games_played && 'opacity-60'">
+                    {% set pin_fill = "entry.rank === 1 ? '#F2C14E' : entry.rank === 2 ? '#D9DEE6' : entry.rank === 3 ? '#E0A46E' : '#FFFDF8'" %}{% include "themes/pista/pin.html" %}
+                    <span class="w-5 font-extrabold text-[15px]" style="color:#7A6040" x-text="entry.rank || '–'"></span>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-[17px] flex items-center gap-1.5"><span class="truncate" x-text="entry.full_name"></span>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" style="color:#7A6040" :aria-label="'Permisos de ' + entry.full_name">⚙</button></div>
+                        <div class="text-xs truncate" style="color:#6B5233" x-text="metaFor(entry)"></div>
+                    </div>
+                    <span class="font-extrabold text-[22px]" x-text="valueEs(entry)"></span>
+                </li>
+            </template>
+        </ol>
+        <p x-show="leaderboard.length && currentTop().note" class="text-[11px] text-center" style="color:#6B5233" x-text="currentTop().note"></p>
+    </div>
+    <div x-show="activeTab === 'history'" x-cloak>{% include "partials/history_list.html" %}</div>
+    <div x-show="activeTab === 'stats'" x-cloak>{% include "partials/room_stats.html" %}</div>
+</div>

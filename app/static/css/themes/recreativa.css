@@ -1,0 +1,33 @@
+/* Recreativa: una máquina de los 80, con píxeles, récords y niveles */
+.theme-recreativa {
+  --bg: #0C1B4D; --surface: #10225C; --surface-2: #0A1640; --border: #4A5DA8; --text: #FFFFFF; --text-2: #DCE2F7; --muted: #C9D2F2; --faint: #9FAAD6;
+  --primary: #FFC800; --on-primary: #0C1B4D; --primary-text: #FFC800; --primary-soft: rgba(255,200,0,.18); --accent: #E4002B;
+  --radius: 0px; --radius-lg: 0px; --radius-btn: 0px; --radius-chip: 0px; --font-body: 'Chakra Petch', system-ui, sans-serif; --font-display: 'Press Start 2P', monospace;
+  --shadow: 6px 6px 0 #000; --scrim: rgba(4,10,30,.8); --error: #ff6b81; --ok: #3CB043;
+}
+body.theme-recreativa { background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px); }
+.theme-recreativa h1, .theme-recreativa h2, .theme-recreativa h3 { font-weight: 400; line-height: 1.5; }
+.theme-recreativa h2 { font-size: 14px !important; }
+.theme-recreativa h3 { font-size: 11px !important; }
+.theme-recreativa .rounded-full, .theme-recreativa .rounded-md, .theme-recreativa .rounded { border-radius: 0; }
+.theme-recreativa .bg-surface.border, .theme-recreativa .bg-surface[class*="border-"] { border-width: 3px; border-color: #fff; }
+.theme-recreativa .px { font-family: 'Press Start 2P', monospace; font-weight: 400; }
+.theme-recreativa .pixel-box { border: 4px solid #FFC800; background: rgba(12,27,77,.85); }
+.theme-recreativa .bc-btn, .theme-recreativa .bc-btn-solid { box-shadow: 4px 4px 0 #000; }
+.theme-recreativa .bc-auth-card { border: 4px solid #FFC800; box-shadow: 8px 8px 0 #000; }
+.theme-recreativa .bc-auth-title { font-size: 16px; line-height: 1.6; }
+.theme-recreativa .bc-chip { border-width: 2px; }
+.theme-recreativa .bc-chip.is-on { background: #E4002B; border-color: #E4002B; color: #fff; }
+.theme-recreativa .ach-toast { border: 3px solid #FFC800; box-shadow: 6px 6px 0 #000; }
+@keyframes rc-blink { 50% { opacity: .25; } }
+.theme-recreativa .blink { animation: rc-blink 1.1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .theme-recreativa .blink { animation: none; } }
+.theme-recreativa .bc-hgame, .theme-recreativa .ach-item { border: 3px solid #4A5DA8; }
+.theme-recreativa .bc-hgame-date { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 10px; text-transform: uppercase; }
+.theme-recreativa .bc-hrow-score { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 11px; }
+.theme-recreativa .bc-hrow.is-first .bc-hrow-score, .theme-recreativa .bc-hrow.is-first .bc-hrow-rank { color: #FFC800; }
+.theme-recreativa .ach-item.is-unlocked { border-color: #FFC800; }
+.theme-recreativa .ach-filter { border: 2px solid #4A5DA8; }
+.theme-recreativa .bc-sheet { border: 4px solid #FFC800; }
+.theme-recreativa .bc-menu-panel { border: 3px solid #fff; }
+.theme-recreativa .bc-menu-name { font-size: 11px; }

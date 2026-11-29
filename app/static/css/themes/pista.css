@@ -1,0 +1,23 @@
+/* Pista de madera: la pista vista desde arriba, con sus canales y flechas */
+.theme-pista {
+  --bg: #E9CA9C; --surface: #FBF3E4; --surface-2: #F3E6CE; --border: #D9BF95; --text: #13304A; --text-2: #2C4560; --muted: #5A4428; --faint: #6B5233;
+  --primary: #13304A; --on-primary: #FBF3E4; --primary-text: #C8102E; --primary-soft: rgba(19,48,74,.12); --accent: #C8102E;
+  --radius: 12px; --radius-lg: 16px; --font-body: 'Bricolage Grotesque', system-ui, sans-serif; --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --shadow: 0 3px 0 #C9A574, 0 14px 30px rgba(90,60,20,.18); --card-shadow: 0 2px 0 #C9A574; --scrim: rgba(19,48,74,.45); --error: #a3122a; --ok: #1d6b3a;
+}
+body.theme-pista { background-image: repeating-linear-gradient(90deg, rgba(120,72,24,.10) 0 1px, transparent 1px 18px), repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 9px, transparent 9px 18px); }
+body.theme-pista::before, body.theme-pista::after { content: ""; position: fixed; top: 0; bottom: 0; width: 10px; background: #2A2F3A; z-index: 30; pointer-events: none; }
+body.theme-pista::before { left: 0; box-shadow: inset -3px 0 6px rgba(0,0,0,.5); }
+body.theme-pista::after { right: 0; box-shadow: inset 3px 0 6px rgba(0,0,0,.5); }
+.theme-pista h1, .theme-pista h2 { font-weight: 800; letter-spacing: -.5px; }
+.theme-pista .pin-stripes { height: 14px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.theme-pista .pin-stripes i { display: block; height: 3px; background: #C8102E; }
+.theme-pista .bc-chip { border: 1.5px solid #B48A55; background: rgba(251,243,228,.5); color: #13304A; }
+.theme-pista .bc-chip.is-on { background: #13304A; border-color: #13304A; color: #FBF3E4; }
+.theme-pista .bc-tab { color: #7A6040; }
+.theme-pista .bc-tab.is-on { color: #13304A; border-bottom: 3px solid #C8102E; }
+.theme-pista .bc-main { padding-left: 22px; padding-right: 22px; }
+.theme-pista .bc-hgame, .theme-pista .ach-item { border: none; box-shadow: 0 2px 0 #C9A574; }
+.theme-pista .bc-hgame-mode { color: #C8102E; }
+.theme-pista .bc-hrow.is-first .bc-hrow-rank { color: #C8102E; }
+.theme-pista .bc-room .bc-chip { font-size: 12px; padding: 0 6px; min-width: 0; }

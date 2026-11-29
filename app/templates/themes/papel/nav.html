@@ -1,0 +1,9 @@
+{% from "macros/nav.html" import plus_href, plus_label %}
+<nav class="fixed bottom-0 inset-x-0 z-50" style="background:#FBFBF8; border-top:2px solid #C8332B; padding-bottom: env(safe-area-inset-bottom)">
+    <div class="max-w-lg mx-auto h-[66px] flex items-center justify-around">
+        <a href="/rooms" class="flex flex-col items-center gap-0.5 text-xs font-bold red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Salas</a>
+        <a href="{{ plus_href(room_id) }}" class="h-[46px] px-4 rounded-md flex items-center gap-1.5 text-[#fff] no-underline kalam font-bold text-lg" style="background:#1D4ED8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>{{ plus_label(room_id) }}</a>
+        <a href="/profile" class="flex flex-col items-center gap-0.5 text-xs font-bold" style="color:#6A707C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Perfil</a>
+    </div>
+</nav>
+<div class="h-28" aria-hidden="true"></div>

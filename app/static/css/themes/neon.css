@@ -1,0 +1,24 @@
+/* Neón: la bolera a oscuras con luz negra */
+.theme-neon {
+  --bg: #140A30; --surface: #1E1147; --surface-2: #261654; --border: #3a2a74; --text: #F3EEFF; --text-2: #CFC4F5; --muted: #A99BD6; --faint: #8C7FBE;
+  --primary: #FF4FD8; --on-primary: #1A0E3C; --primary-text: #FF8BE6; --primary-soft: rgba(255,79,216,.18); --accent: #3DF2FF; --yellow: #E8FF5A;
+  --radius: 14px; --radius-lg: 20px; --font-body: 'Outfit', system-ui, sans-serif; --font-display: 'Outfit', system-ui, sans-serif;
+  --shadow: 0 0 24px rgba(255,79,216,.25), 0 18px 40px rgba(0,0,0,.5); --scrim: rgba(10,4,28,.75); --error: #ff8fa3; --ok: #7dffb0;
+}
+body.theme-neon { background-image: radial-gradient(80% 40% at 50% -5%, rgba(255,79,216,.22), transparent 70%), radial-gradient(60% 35% at 100% 100%, rgba(61,242,255,.10), transparent 70%); background-attachment: fixed; }
+.theme-neon .bg-surface.border { box-shadow: inset 0 0 0 1px rgba(255,79,216,.08); }
+.theme-neon .neon-sign { font-family: 'Monoton', 'Outfit', sans-serif; font-weight: 400; color: #FFE6FA; text-shadow: 0 0 3px #fff, 0 0 10px #FF4FD8, 0 0 22px #FF4FD8, 0 0 44px #C21AA6; }
+.theme-neon .neon-cyan { color: #3DF2FF; text-shadow: 0 0 8px rgba(61,242,255,.6); }
+.theme-neon .neon-yellow { color: #F6FFB8; text-shadow: 0 0 8px #E8FF5A, 0 0 22px rgba(232,255,90,.6); }
+.theme-neon .neon-box { border: 1.5px solid #3DF2FF; background: rgba(61,242,255,.06); box-shadow: 0 0 18px rgba(61,242,255,.25), inset 0 0 18px rgba(61,242,255,.08); }
+.theme-neon .bc-chip.is-on { background: #E8FF5A; border-color: #E8FF5A; color: #1A0E3C; box-shadow: 0 0 12px rgba(232,255,90,.45); }
+.theme-neon .bc-tab.is-on { box-shadow: 0 6px 10px -8px #FF4FD8; }
+.theme-neon .bc-btn { box-shadow: 0 0 20px rgba(255,79,216,.55); }
+.theme-neon .bc-auth-card { border-color: #3DF2FF; box-shadow: 0 0 22px rgba(61,242,255,.25); }
+.theme-neon .ach-toast { border-color: #FF4FD8; box-shadow: 0 0 22px rgba(255,79,216,.45); }
+.theme-neon .bc-hgame { border-color: #3a2a74; }
+.theme-neon .bc-hrow.is-first .bc-hrow-score { color: #F6FFB8; text-shadow: 0 0 8px #E8FF5A; }
+.theme-neon .bc-hrow-rank { color: #3DF2FF; }
+.theme-neon .ach-item.is-unlocked { border-color: #4b2f8f; }
+.theme-neon .ach-filter button.is-on { box-shadow: 0 0 12px rgba(255,79,216,.5); }
+.theme-neon .bc-sheet { border-color: #FF4FD8; }

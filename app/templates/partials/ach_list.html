@@ -1,0 +1,80 @@
+{# Filtros y lista de logros con clases ach-* que cada estilo pinta (el Clásico usa su versión Steam) #}
+            <!-- Filtros -->
+            <div class="space-y-2">
+                <div class="ach-filter">
+                    <template x-for="f in [['all', 'Todos'], ['unlocked', 'Conseguidos'], ['locked', 'Pendientes']]" :key="f[0]">
+                        <button @click="filter = f[0]" :class="filter === f[0] ? 'is-on' : ''" x-text="f[1]"></button>
+                    </template>
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1">
+                    <template x-for="c in categories" :key="c[0]">
+                        <button @click="category = c[0]" :class="category === c[0] ? 'is-on' : ''" class="bc-chip shrink-0" x-text="c[1]"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Lista -->
+            <div class="space-y-2">
+                <template x-for="a in visible" :key="a.id">
+                    <div class="ach-item" :class="[a.unlocked ? 'is-unlocked' : 'is-locked', isRare(a) && a.unlocked ? 'is-rare' : '']">
+                        <div class="ach-tile" :style="`border-color:${tileColor(a)}`">
+                            <span :class="a.unlocked ? '' : 'grayscale opacity-30'" x-text="a.icon"></span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="ach-title" x-text="a.title"></div>
+                                <span x-show="isRare(a)" class="ach-rare"
+                                    x-text="a.rarity <= 5 ? 'Ultra raro' : 'Raro'"></span>
+                            </div>
+                            <div class="ach-desc" x-text="a.description"></div>
+
+                            <!-- Niveles -->
+                            <div x-show="a.max_level > 1" class="flex flex-wrap gap-1 mt-2">
+                                <template x-for="t in a.tiers" :key="t.level">
+                                    <span class="ach-tier"
+                                        :style="t.level <= a.level
+                                            ? `color:${tierColor(t.level)};border-color:${tierColor(t.level)}66;background:${tierColor(t.level)}1a`
+                                            : ''"
+                                        x-text="(t.name || '') + ' · ' + t.goal"></span>
+                                </template>
+                            </div>
+
+                            <!-- Progreso hacia el siguiente nivel -->
+                            <div x-show="a.level < a.max_level && a.goal > 1 && !a.hidden" class="mt-2">
+                                <div class="ach-progress-label">
+                                    <span x-text="a.level ? 'Siguiente nivel' : 'Progreso'"></span>
+                                    <span x-text="a.progress + ' / ' + a.goal"></span>
+                                </div>
+                                <div class="ach-bar">
+                                    <div class="ach-bar-fill" :style="`width:${a.progress / a.goal * 100}%`"></div>
+                                </div>
+                            </div>
+
+                            <div class="ach-foot">
+                                <span :class="a.unlocked ? 'ach-when' : 'ach-note'"
+                                    x-text="a.unlocked ? 'Conseguido el ' + fmt(a.unlocked_at) : (a.detailed ? 'Solo en partidas en modo detallado' : (a.secret ? 'Logro secreto' : ''))"></span>
+                                <span class="ach-rarity" x-show="!a.hidden">
+                                    <span x-text="pct(a.rarity)"></span> de los jugadores
+                                    <span class="ach-rarity-bar">
+                                        <span" :style="`width:${a.rarity}%`"></span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Secretos aún sin descubrir -->
+                <div x-show="hiddenCount && filter !== 'unlocked' && (category === 'all' || category === 'secretos')"
+                    class="ach-item is-locked is-hidden">
+                    <div class="ach-tile">❓</div>
+                    <div class="min-w-0">
+                        <div class="ach-title" x-text="hiddenCount + (hiddenCount === 1 ? ' logro oculto' : ' logros ocultos')"></div>
+                        <div class="ach-desc">Se descubrirán cuando alguien los consiga.</div>
+                    </div>
+                </div>
+
+                <div x-show="!visible.length && !(hiddenCount && filter !== 'unlocked')" class="bc-empty">
+                    No hay logros en este filtro.
+                </div>
+            </div>

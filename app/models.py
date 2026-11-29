@@ -136,6 +136,14 @@ class RoomSettings(Base):
     last_reminder_date = Column(Date, nullable=True)
 
 
+class UserPreference(Base):
+    """Preferencias de cada usuario que no son datos de su perfil (de momento, el estilo de la web)."""
+    __tablename__ = "user_preferences"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    theme = Column(String, nullable=True)
+
+
 class ScheduledGame(Base):
     """Próxima partida de una sala: día, hora y sitio que fija un editor o el propietario."""
     __tablename__ = "scheduled_games"

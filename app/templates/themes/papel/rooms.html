@@ -1,0 +1,21 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between">
+        <div><div class="text-xs font-semibold red">Salas</div><h1 class="m-0 text-[38px] leading-none">Mis salas</h1></div>
+        <button @click="showModal = true" class="bc-btn-solid kalam text-lg">Nueva sala</button>
+    </div>
+    <p x-show="loading" class="text-center py-10 kalam text-lg">Afilando el lápiz…</p>
+    <table class="w-full border-collapse" style="background:rgba(255,255,255,.85)" x-show="!loading && rooms.length" x-cloak>
+        <thead><tr class="text-xs font-bold text-left red"><th class="px-2 py-1" style="border:1.5px solid #C8332B;width:34px">N.º</th><th class="px-2 py-1" style="border:1.5px solid #C8332B">Sala</th><th class="px-2 py-1" style="border:1.5px solid #C8332B">Desde</th></tr></thead>
+        <tbody>
+            <template x-for="(room, i) in rooms" :key="room.id">
+                <tr>
+                    <td class="text-center kalam font-bold text-xl" style="border:1.5px solid #E3A7A2;color:#1D4ED8" x-text="i + 1"></td>
+                    <td style="border:1.5px solid #E3A7A2"><a :href="`/rooms/${room.id}`" class="block px-2 py-2 kalam font-bold text-[22px] no-underline" style="color:#1D4ED8" x-text="room.name"></a></td>
+                    <td class="px-2 text-sm" style="border:1.5px solid #E3A7A2" x-text="new Date(room.created_at).toLocaleDateString('es-ES')"></td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
+    <p x-show="!loading && rooms.length === 0" x-cloak class="postit p-4 kalam text-lg">Aún no hay salas. ¡Apunta la primera!</p>
+    {% include "partials/rooms_modal.html" %}
+</div>

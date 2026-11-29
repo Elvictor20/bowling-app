@@ -1,102 +1,25 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Web instalable (pantalla de inicio) y notificaciones -->
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#0b0c10">
-    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
-    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="BowlingClub">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <script src="/static/js/pwa.js"></script>
-    <title>Bolos Manager - Registro</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen flex items-center justify-center p-4">
-    
-    <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-md" x-data="{
-        form: {
-            email: '',
-            username: '',
-            password: '',
-            full_name: '',
-            phone_number: ''
-        },
-        error: '',
-        loading: false,
-        async submit() {
-            this.loading = true;
-            this.error = '';
-
-            try {
-                const res = await fetch('/api/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(this.form)
-                });
-                
-                const data = await res.json();
-                if (!res.ok) throw new Error((Array.isArray(data.detail) ? data.detail.map(d => String(d.msg).replace(/^Value error, /, '')).join('. ') : data.detail) || 'Error al registrar');
-                
-                // Auto login or redirect
-                alert('Registro exitoso. Ahora puedes iniciar sesión.');
-                window.location.href = '/';
-            } catch(e) {
-                this.error = e.message;
-            } finally {
-                this.loading = false;
-            }
-        }
-    }">
-        <div class="text-center mb-6">
-            <h1 class="text-3xl font-bold text-blue-600 mb-2">Registro</h1>
-            <p class="text-gray-500">Crea una cuenta nueva</p>
-        </div>
-
-        <form @submit.prevent="submit" class="space-y-4">
-            <div x-show="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm" x-text="error"></div>
-            
-            <div>
-                <label class="block text-sm font-medium mb-1">Nombre Completo</label>
-                <input x-model="form.full_name" type="text" required class="w-full p-3 rounded bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium mb-1">Correo Electrónico</label>
-                <input x-model="form.email" type="email" required class="w-full p-3 rounded bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-            
-            <div>
-                <label class="block text-sm font-medium mb-1">Teléfono (opcional)</label>
-                <input x-model="form.phone_number" type="text" class="w-full p-3 rounded bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-            
-            <div>
-                <label class="block text-sm font-medium mb-1">Usuario</label>
-                <input x-model="form.username" type="text" required class="w-full p-3 rounded bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-            
-            <div>
-                <label class="block text-sm font-medium mb-1">Contraseña</label>
-                <input x-model="form.password" type="password" required minlength="8" class="w-full p-3 rounded bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
-                <p class="text-xs text-gray-500 mt-1">Mínimo 8 caracteres.</p>
-            </div>
-            
-            <button type="submit" :disabled="loading" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition">
-                <span x-show="!loading">Registrar</span>
-                <span x-show="loading">Cargando...</span>
-            </button>
-        </form>
-
-        <p class="mt-4 text-center text-sm">
-            ¿Ya tienes cuenta? <a href="/" class="text-blue-500 hover:underline">Inicia sesión</a>
-        </p>
-    </div>
-
-</body>
-</html>
+{% extends "auth_base.html" %}
+{% block title %}Crear cuenta · BowlingClub{% endblock %}
+{% block form %}
+<div x-data="registerForm()">
+    <h1 class="bc-auth-title">Crear cuenta</h1>
+    <p class="bc-auth-sub">Solo te pedimos lo justo para jugar con tus amigos.</p>
+    <form @submit.prevent="submit" class="bc-form">
+        <p x-show="error" x-cloak class="bc-error" role="alert" x-text="error"></p>
+        <p x-show="success" x-cloak class="bc-ok" role="status" x-text="success"></p>
+        <label class="bc-field"><span>Nombre</span>
+            <input x-model="form.full_name" type="text" required autocomplete="name" class="bc-input"></label>
+        <label class="bc-field"><span>Correo electrónico</span>
+            <input x-model="form.email" type="email" required autocomplete="email" class="bc-input"></label>
+        <label class="bc-field"><span>Teléfono <em>(opcional)</em></span>
+            <input x-model="form.phone_number" type="tel" autocomplete="tel" class="bc-input"></label>
+        <label class="bc-field"><span>Usuario</span>
+            <input x-model="form.username" type="text" required autocomplete="username" class="bc-input"></label>
+        <label class="bc-field"><span>Contraseña</span>
+            <input x-model="form.password" type="password" required minlength="8" autocomplete="new-password" class="bc-input">
+            <small>Mínimo 8 caracteres.</small></label>
+        <button type="submit" :disabled="loading || success" class="bc-btn" x-text="loading ? 'Creando…' : 'Crear cuenta'">Crear cuenta</button>
+    </form>
+    <p class="bc-auth-foot">¿Ya tienes cuenta? <a href="/" class="bc-link">Entra</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+/* Común a todos los estilos. Lo propio de cada estilo está en css/themes/<estilo>.css */
+[x-cloak] { display: none !important; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Avisos de logros (en el Clásico, como Steam; cada estilo los adapta) */
+.ach-toast { position: fixed; z-index: 80; left: 50%; bottom: 84px; width: min(360px, calc(100vw - 24px));
+    transform: translate(-50%, 24px); opacity: 0; transition: transform .35s ease, opacity .35s ease;
+    display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; text-decoration: none;
+    background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%); border: 1px solid #66c0f455; border-radius: 6px;
+    box-shadow: 0 10px 30px #000a, inset 0 1px 0 #ffffff14; }
+.ach-toast.show { transform: translate(-50%, 0); opacity: 1; }
+.ach-toast-icon { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; background: #0e141b; border: 2px solid #66c0f4; border-radius: 4px; }
+.ach-toast-text { min-width: 0; font-family: system-ui, -apple-system, sans-serif; }
+.ach-toast-head { color: #66c0f4; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ach-toast-title { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ach-toast-sub { color: #8f98a0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 640px) { .ach-toast { left: auto; right: 20px; transform: translate(0, 24px); } .ach-toast.show { transform: translate(0, 0); } }
+
+/* Menú del avatar */
+.bc-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 240px; z-index: 70; padding: 6px; }
+.bc-menu a, .bc-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; text-align: left; text-decoration: none; }
+.bc-menu label { display: block; padding: 8px 12px 10px; }
+.bc-menu select { width: 100%; margin-top: 6px; padding: 9px 10px; font-size: 16px; }
+.bc-menu svg { width: 18px; height: 18px; flex: none; }
+.bc-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }

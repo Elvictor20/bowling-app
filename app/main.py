@@ -7,6 +7,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 from .database import engine, Base, SessionLocal
+from . import themes
 from .routers import auth, users, rooms, push as push_router
 from .achievements import backfill_achievements
 from .notifications import run_scheduled
@@ -51,6 +52,14 @@ app = FastAPI(title="Bowling Manager API", lifespan=lifespan)
 current_dir = os.path.dirname(os.path.realpath(__file__))
 app.mount("/static", StaticFiles(directory=os.path.join(current_dir, "static")), name="static")
 templates = Jinja2Templates(directory=os.path.join(current_dir, "templates"))
+templates.env.globals["THEMES"] = list(themes.THEMES.values())
+
+
+def page(request: Request, name: str, **context):
+    """Pinta una pantalla con el estilo elegido (cookie «bc_theme»)."""
+    theme_id = themes.from_request(request)
+    context.update(theme=theme_id, theme_meta=themes.THEMES[theme_id])
+    return templates.TemplateResponse(request=request, name=name, context=context)
 
 app.include_router(auth.router)
 app.include_router(users.router)
@@ -69,40 +78,44 @@ async def manifest():
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
-    return templates.TemplateResponse(request=request, name="login.html")
+    return page(request, "login.html")
 
 @app.get("/register", response_class=HTMLResponse)
 async def get_register(request: Request):
-    return templates.TemplateResponse(request=request, name="register.html")
+    return page(request, "register.html")
 
 @app.get("/forgot-password", response_class=HTMLResponse)
 async def get_forgot_password(request: Request):
-    return templates.TemplateResponse(request=request, name="forgot_password.html")
+    return page(request, "forgot_password.html")
 
 @app.get("/reset-password", response_class=HTMLResponse)
 async def get_reset_password(request: Request):
-    return templates.TemplateResponse(request=request, name="reset_password.html")
+    return page(request, "reset_password.html")
 
 @app.get("/profile", response_class=HTMLResponse)
 async def get_profile(request: Request):
-    return templates.TemplateResponse(request=request, name="profile.html")
+    return page(request, "profile.html")
 
 @app.get("/profile/achievements", response_class=HTMLResponse)
 async def get_my_achievements_page(request: Request):
-    return templates.TemplateResponse(request=request, name="achievements.html", context={"user_id": None})
+    return page(request, "achievements.html", user_id=None)
 
 @app.get("/players/{user_id}/achievements", response_class=HTMLResponse)
 async def get_player_achievements_page(request: Request, user_id: int):
-    return templates.TemplateResponse(request=request, name="achievements.html", context={"user_id": user_id})
+    return page(request, "achievements.html", user_id=user_id)
+
+@app.get("/extra", response_class=HTMLResponse)
+async def get_extra(request: Request):
+    return page(request, "extra.html")
 
 @app.get("/rooms", response_class=HTMLResponse)
 async def get_rooms(request: Request):
-    return templates.TemplateResponse(request=request, name="rooms.html")
+    return page(request, "rooms.html")
 
 @app.get("/rooms/{room_id}", response_class=HTMLResponse)
 async def get_room_detail(request: Request, room_id: int):
-    return templates.TemplateResponse(request=request, name="room_detail.html", context={"room_id": room_id})
+    return page(request, "room_detail.html", room_id=room_id)
 
 @app.get("/rooms/{room_id}/games/new", response_class=HTMLResponse)
 async def get_new_game(request: Request, room_id: int):
-    return templates.TemplateResponse(request=request, name="game_new.html", context={"room_id": room_id})
+    return page(request, "game_new.html", room_id=room_id)
