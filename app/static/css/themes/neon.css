@@ -22,3 +22,6 @@ body.theme-neon { background-image: radial-gradient(80% 40% at 50% -5%, rgba(255
 .theme-neon .ach-item.is-unlocked { border-color: #4b2f8f; }
 .theme-neon .ach-filter button.is-on { box-shadow: 0 0 12px rgba(255,79,216,.5); }
 .theme-neon .bc-sheet { border-color: #FF4FD8; }
+
+/* Billar: colores de los equipos */
+.theme-neon { --team-a: #FF4FD8; --team-a-soft: rgba(255,79,216,.16); --team-b: #3DF2FF; --team-b-soft: rgba(61,242,255,.14); }

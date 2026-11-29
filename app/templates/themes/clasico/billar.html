@@ -1,0 +1,26 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between gap-3">
+        <div>
+            <h1 class="m-0 text-[28px] font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-primary">Billar</h1>
+            <p class="m-0 mt-1 text-sm text-gray-400">Tus duelos con los amigos</p>
+        </div>
+        <a href="/billar/nuevo" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold shadow-lg shadow-purple-900/50">Crear duelo</a>
+    </div>
+    <p x-show="loading" class="text-center py-10 text-gray-400 animate-pulse">Cargando duelos…</p>
+    <p x-show="error" x-cloak class="text-center text-red-400" x-text="error"></p>
+    <template x-for="d in duels" :key="d.id">
+        <a :href="'/billar/' + d.id" class="block bg-surface p-4 rounded-2xl border border-gray-800 hover:border-gray-700 space-y-2.5" x-data="{ c: card(d) }">
+            <div class="flex justify-between items-center gap-2">
+                <span class="text-[17px] font-extrabold text-gray-100 truncate" x-text="c.title"></span>
+                <span class="text-xs text-gray-500 whitespace-nowrap" x-text="c.last"></span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <div class="flex-1 min-w-0"><div class="text-xs font-bold bc-ta">Equipo A</div><div class="text-sm font-semibold text-gray-100 truncate" x-text="c.aNames"></div></div>
+                <div class="text-[26px] font-black whitespace-nowrap"><span :class="c.leadA ? 'bc-ta' : 'text-gray-400'" x-text="d.wins_a"></span><span class="text-gray-600"> – </span><span :class="c.leadB ? 'bc-tb' : 'text-gray-400'" x-text="d.wins_b"></span></div>
+                <div class="flex-1 min-w-0 text-right"><div class="text-xs font-bold bc-tb">Equipo B</div><div class="text-sm font-semibold text-gray-100 truncate" x-text="c.bNames"></div></div>
+            </div>
+            <div class="text-[13px] text-gray-300 bg-gray-800 rounded-xl px-2.5 py-2" x-text="c.verdict"></div>
+        </a>
+    </template>
+    <div x-show="!loading && !error && !duels.length" x-cloak class="p-8 text-center text-gray-400 border-2 border-dashed border-gray-700 rounded-2xl">Aún no tienes duelos. Crea uno y reta a alguien.</div>
+</div>

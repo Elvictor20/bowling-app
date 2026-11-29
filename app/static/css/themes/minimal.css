@@ -16,3 +16,6 @@
 .theme-minimal .ach-tile { border: none !important; background: #EEF0F3; }
 .theme-minimal .ach-item.is-unlocked .ach-tile { background: rgba(43,75,255,.10); }
 .theme-minimal .ach-filter { border: none; }
+
+/* Billar: colores de los equipos */
+.theme-minimal { --team-a: #2B4BFF; --team-a-soft: rgba(43,75,255,.10); --team-b: #F26B1D; --team-b-soft: rgba(242,107,29,.10); }

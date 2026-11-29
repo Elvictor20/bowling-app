@@ -34,9 +34,10 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Noches**: calendario de noches de bolos, ganador y clasificación de cada noche, e imagen para compartir el resumen (por ejemplo, en WhatsApp).
 - **Logros** al estilo Steam: 45 logros en 7 categorías (constancia, puntuación, plenos y semiplenos, tirada a tirada, competición, social y secretos). Los que cuentan algo tienen niveles bronce, plata y oro. Cada logro muestra cuándo se consiguió, el progreso hacia el siguiente nivel y qué porcentaje de jugadores lo tiene. Los secretos aparecen como «❓» hasta que alguien los consigue. Al conseguir uno aparece un aviso; si lo consigues en una partida que apunta otra persona, lo ves la próxima vez que entres. Se pueden ver los logros de los demás desde su ficha en Estadísticas.
 - **Próxima partida**: el propietario o un editor fija el día, la hora y, si quiere, el sitio y una nota. Toda la sala recibe una notificación (también si se cambia la hora o se cancela) y otra 2 horas antes. La partida aparece arriba en la sala con una cuenta atrás y un botón para mandarla al grupo de WhatsApp.
+- **Billar**: duelos entre amigos, uno contra uno o por parejas (hasta 4 por equipo). Cualquiera crea un duelo buscando a los jugadores por su nombre de usuario y le aparece a todos los que juegan en él. El marcador cuenta las victorias de cada equipo: en uno contra uno dice «Víctor es el padre de Dani» (o «Empate: aquí nadie es el padre de nadie»), y por equipos quién va ganando y por cuánto. Cualquier jugador del duelo apunta partidas: quién gana (o empate), cómo («Ha metido todas» o «X metió la negra» antes de tiempo) y cuándo fue la batalla, que puede ser hoy, ayer o cualquier día pasado (nunca en el futuro). Hay empate cuando la negra entra antes de tiempo, se saca, y el mismo equipo la vuelve a meter en el momento correcto. Se puede borrar la última partida apuntada.
 - **Motes**: en cada partida se puede otorgar un mote a un jugador, que queda guardado en su perfil.
 - **Notificaciones push** en el móvil (iPhone y Android) y en el ordenador: partida apuntada con tus puntos y tu puesto, logros, adelantamientos en el top, ganador de la noche, récord de la sala, motes, salas y permisos, próxima partida fijada, cambiada o cancelada, y recordatorio del día de bolos. Cada uno elige en su perfil qué avisos recibe.
-- **Estilos**: en el menú del avatar (Perfil, Estilo y Salir) cada uno elige entre 9 estilos, cada uno con su propia distribución: Clásico, Neón, Bola y cristal, Cromos, Pista de madera, Recreativa, Cómic, Minimal con bolos y Hoja de puntuación. El estilo se guarda en la cuenta, así que se ve igual en todos tus móviles. La barra de abajo es Salas · Billar · «+» · Extra · Perfil: el «+» apunta partida dentro de una sala y crea una sala fuera de ella; Billar y Extra son, de momento, páginas de «próximamente».
+- **Estilos**: en el menú del avatar (Perfil, Estilo y Salir) cada uno elige entre 9 estilos, cada uno con su propia distribución: Clásico, Neón, Bola y cristal, Cromos, Pista de madera, Recreativa, Cómic, Minimal con bolos y Hoja de puntuación. El estilo se guarda en la cuenta, así que se ve igual en todos tus móviles. La barra de abajo es Salas · Billar · «+» · Extra · Perfil: el «+» cambia según dónde estés: apunta partida dentro de una sala, crea una sala en Salas, crea un duelo en Billar y apunta una partida dentro de un duelo. La sección en la que estás se marca en la barra. Extra es, de momento, una página de «próximamente».
 - **Web instalable**: se puede añadir a la pantalla de inicio y se abre a pantalla completa, como una app.
 - **Perfil** con los totales del jugador y los motes que ha ido ganando.
 - **Cuentas de usuario**: registro, inicio de sesión con JWT, contraseñas cifradas con bcrypt y recuperación de contraseña por correo (enlace de un solo uso válido 20 minutos, como mucho uno por minuto). Al cambiar la contraseña se cierran las sesiones abiertas.
@@ -131,6 +132,11 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `GET` `POST` | `/api/rooms/{id}/games` | Historial / registrar una partida |
 | `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins` | Tops de la sala |
 | `GET` | `/api/rooms/{id}/stats` | Récords y evolución de puntuaciones |
+| `GET` | `/api/users/search?q=` | Buscar usuarios por nombre de usuario o nombre (al menos 2 letras) |
+| `GET` `POST` | `/api/duels` | Mis duelos de billar / crear un duelo |
+| `GET` | `/api/duels/{id}` | Marcador y partidas de un duelo (solo sus jugadores) |
+| `POST` | `/api/duels/{id}/games` | Apuntar una partida (ganador, cómo y cuándo; no se admiten fechas futuras) |
+| `DELETE` | `/api/duels/{id}/games/last` | Borrar la última partida apuntada |
 | `GET` `PUT` | `/api/users/me/theme` | Estilo elegido y lista de estilos (también pone la cookie `bc_theme`) |
 | `GET` `PUT` `DELETE` | `/api/rooms/{id}/next-game` | Próxima partida (fijarla, cambiarla o cancelarla: propietario y editores) |
 | `GET` `PUT` | `/api/rooms/{id}/reminder` | Día y hora de bolos de la sala (cambiarlo, solo el propietario) |
@@ -141,16 +147,16 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 
 ## Estilos
 
-Cada estilo tiene su carpeta en `app/templates/themes/<estilo>/` (cabecera, barra de abajo, entrada, salas, sala, perfil, logros y Extra) y su hoja en `app/static/css/themes/<estilo>.css`. Si a un estilo le falta una pantalla, usa la del Clásico. La lógica de cada pantalla es común y está en `app/static/js/pages/`. Las partes compartidas (apuntar partida, estadísticas, paneles y ajustes del perfil) se adaptan a cada estilo con `app/static/css/skin.css`. Los estilos están en `app/themes.py`; para añadir uno basta con una entrada ahí, su hoja y las pantallas que quieras cambiar.
+Cada estilo tiene su carpeta en `app/templates/themes/<estilo>/` (cabecera, barra de abajo, entrada, salas, sala, perfil, logros, Extra y Billar: lista de duelos y duelo) y su hoja en `app/static/css/themes/<estilo>.css`. Si a un estilo le falta una pantalla, usa la del Clásico. La lógica de cada pantalla es común y está en `app/static/js/pages/`. Las partes compartidas (apuntar partida, crear duelo y apuntar partida de billar, estadísticas, paneles y ajustes del perfil) se adaptan a cada estilo con `app/static/css/skin.css`. Los estilos están en `app/themes.py`; para añadir uno basta con una entrada ahí, su hoja y las pantallas que quieras cambiar.
 
 ## Tests
 
 ```bash
 pytest                          # backend
-node --test tests/js/*.test.js  # cálculos de las estadísticas (app/static/js/stats.js)
+node --test tests/js/*.test.js  # cálculos de las estadísticas y frases de los duelos de billar
 ```
 
-Los tests cubren el registro e inicio de sesión, las salas y el ranking, el guardado de partidas detalladas, las estadísticas y el flujo de recuperación de contraseña. Se ejecutan automáticamente en cada *push* con GitHub Actions.
+Los tests cubren el registro e inicio de sesión, las salas y el ranking, el guardado de partidas detalladas, las estadísticas, los duelos de billar y el flujo de recuperación de contraseña. Se ejecutan automáticamente en cada *push* con GitHub Actions.
 
 ## Estructura del proyecto
 
@@ -159,9 +165,9 @@ app/
 ├── main.py          # Aplicación FastAPI y rutas de las páginas
 ├── auth.py          # Hash de contraseñas y JWT
 ├── database.py      # Conexión y sesión de SQLAlchemy
-├── models.py        # Modelos: usuarios, salas, miembros, partidas, puntuaciones
+├── models.py        # Modelos: usuarios, salas, miembros, partidas, puntuaciones, duelos
 ├── schemas.py       # Esquemas Pydantic de la API
-├── routers/         # Endpoints: auth, users, rooms
+├── routers/         # Endpoints: auth, users, rooms, billar
 ├── services/        # Envío de correos
 └── templates/       # Páginas (Jinja2 + Alpine.js)
 tests/               # Tests de la API

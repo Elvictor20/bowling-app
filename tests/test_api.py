@@ -912,7 +912,8 @@ def test_every_page_renders_in_every_theme(theme_id):
     client.cookies.set("bc_theme", theme_id)
     try:
         for url in ["/", "/register", "/forgot-password", "/reset-password?token=x", "/rooms", "/rooms/1",
-                    "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra", "/billar"]:
+                    "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra", "/billar",
+                    "/billar/nuevo", "/billar/1"]:
             res = client.get(url)
             assert res.status_code == 200, (theme_id, url)
             assert f"theme-{theme_id}" in res.text and f"/static/css/themes/{theme_id}.css" in res.text, (theme_id, url)
@@ -949,7 +950,80 @@ def test_bottom_bar_has_billar_and_extra_around_the_plus(theme_id):
         for label in ("Billar", "Extra"):
             assert f">{label}</a>" in nav or f">{label}</span>" in nav or f"{label}\n" in nav, (theme_id, label)
         assert 'href="/extra" role="menuitem"' not in html          # ya no está en el menú del avatar
+        assert 'href="/rooms" aria-current="page"' in nav            # en Salas se marca Salas
         billar = client.get("/billar").text
-        assert "Billar" in billar and "el billar llegará pronto" in billar
+        bnav = billar[billar.rindex("<nav"):]
+        assert 'href="/billar" aria-current="page"' in bnav and 'href="/rooms" aria-current' not in bnav, theme_id
+        assert 'href="/billar/nuevo" aria-label="Crear duelo"' in bnav, theme_id   # el + crea un duelo
+        assert "duelsList()" in billar and "próximamente" not in billar.lower()
+        duel = client.get("/billar/7").text
+        dnav = duel[duel.rindex("<nav"):]
+        assert 'href="#apuntar" aria-label="Apuntar partida"' in dnav and "duelDetail(7)" in duel, theme_id
+        assert "Apuntar partida" in duel and "¿Cuándo fue la batalla?" in duel
+        new = client.get("/billar/nuevo").text
+        assert "duelCreate()" in new and "Equipo" in new and "Buscar jugador" in new
+        assert 'href="/extra" aria-current="page"' in client.get("/extra").text
+        assert 'href="/profile" aria-current="page"' in client.get("/profile").text
     finally:
         client.cookies.clear()
+
+
+# ---------- billar ----------
+def _billar_players():
+    for n in ("vic", "dan", "lau", "mar", "ajeno"):
+        _register(n)
+    return {n: _login(f"{n}@test.com") for n in ("vic", "dan", "lau", "mar", "ajeno")}
+
+
+def _uid(h):
+    return client.get("/api/users/me", headers=h).json()["id"]
+
+
+def test_search_users_by_username_or_name():
+    hs = _billar_players()
+    res = client.get("/api/users/search?q=da", headers=hs["vic"]).json()
+    assert [u["username"] for u in res] == ["dan"] and set(res[0]) == {"id", "username", "full_name"}
+    assert client.get("/api/users/search?q=d", headers=hs["vic"]).json() == []          # al menos 2 letras
+    assert client.get("/api/users/search?q=@LAU", headers=hs["vic"]).json()[0]["username"] == "lau"
+
+
+def test_duel_one_vs_one_with_games_dates_and_last_deletion():
+    hs = _billar_players()
+    v, d = _uid(hs["vic"]), _uid(hs["dan"])
+    duel = client.post("/api/duels", headers=hs["vic"], json={"team_a": [v], "team_b": [d]}).json()
+    assert duel["name"] is None and [p["id"] for p in duel["team_a"]] == [v] and duel["games"] == []
+    # Al otro jugador ya le aparece en su lista; a alguien de fuera no
+    assert [x["id"] for x in client.get("/api/duels", headers=hs["dan"]).json()] == [duel["id"]]
+    assert client.get("/api/duels", headers=hs["ajeno"]).json() == []
+    assert client.get(f"/api/duels/{duel['id']}", headers=hs["ajeno"]).status_code == 403
+    url = f"/api/duels/{duel['id']}/games"
+    now = _dt.now(_tz.utc)
+    assert client.post(url, headers=hs["vic"], json={"result": "A", "reason": "ALL", "played_at": (now - _td(days=40)).isoformat()}).status_code == 200
+    assert client.post(url, headers=hs["dan"], json={"result": "B", "reason": "BLACK", "played_at": (now - _td(days=2)).isoformat()}).status_code == 200
+    res = client.post(url, headers=hs["dan"], json={"result": "DRAW", "reason": "ALL", "played_at": (now - _td(days=10)).isoformat()})
+    data = res.json()
+    assert data["wins_a"] == 1 and data["wins_b"] == 1 and data["draws"] == 1 and data["games_played"] == 3
+    # Ordenadas por fecha de juego, de la más reciente a la más antigua; el empate no guarda motivo
+    assert [g["result"] for g in data["games"]] == ["B", "DRAW", "A"] and data["games"][1]["reason"] is None
+    assert data["games"][0]["recorded_by"] == "Dan"
+    # No se pueden apuntar partidas futuras ni victorias sin motivo
+    assert client.post(url, headers=hs["vic"], json={"result": "A", "reason": "ALL", "played_at": (now + _td(hours=1)).isoformat()}).status_code == 422
+    assert client.post(url, headers=hs["vic"], json={"result": "A", "played_at": now.isoformat()}).status_code == 422
+    assert client.post(url, headers=hs["ajeno"], json={"result": "A", "reason": "ALL", "played_at": now.isoformat()}).status_code == 403
+    # Borrar la última apuntada (el empate), aunque no sea la más reciente por fecha
+    data = client.request("DELETE", f"{url}/last", headers=hs["vic"]).json()
+    assert data["draws"] == 0 and [g["result"] for g in data["games"]] == ["B", "A"]
+
+
+def test_duel_teams_validation_and_names():
+    hs = _billar_players()
+    v, d, l, m = (_uid(hs[n]) for n in ("vic", "dan", "lau", "mar"))
+    duel = client.post("/api/duels", headers=hs["vic"], json={"name": "  Los del jueves ", "team_a": [v, l], "team_b": [d, m]}).json()
+    assert duel["name"] == "Los del jueves" and len(duel["team_a"]) == 2 and len(duel["team_b"]) == 2
+    assert client.post("/api/duels", headers=hs["vic"], json={"team_a": [v], "team_b": [v]}).status_code == 422
+    assert client.post("/api/duels", headers=hs["vic"], json={"team_a": [v], "team_b": []}).status_code == 422
+    assert client.post("/api/duels", headers=hs["vic"], json={"team_a": [v], "team_b": [9999]}).status_code == 422
+    # Quien lo crea lo ve aunque no juegue
+    other = client.post("/api/duels", headers=hs["vic"], json={"team_a": [l], "team_b": [m]}).json()
+    assert client.get(f"/api/duels/{other['id']}", headers=hs["vic"]).status_code == 200
+    assert client.request("DELETE", f"/api/duels/{other['id']}/games/last", headers=hs["vic"]).status_code == 404

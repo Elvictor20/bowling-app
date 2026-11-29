@@ -1,0 +1,24 @@
+<div class="space-y-4 px-1">
+    <div class="flex items-end justify-between gap-3">
+        <div><h1 class="m-0 text-[40px] leading-none">Billar</h1><p class="m-0 mt-1 text-[13px]" style="color:#6B5233">Tus duelos con los amigos</p></div>
+        <a href="/billar/nuevo" class="inline-flex items-center justify-center bc-btn-solid no-underline">Crear duelo</a>
+    </div>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#5A4428">Colocando las bolas…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <ol class="list-none m-0 p-0 rounded-2xl overflow-hidden" style="background:#FBF3E4;box-shadow:0 2px 0 #C9A574" x-show="duels.length" x-cloak>
+        <template x-for="(d, i) in duels" :key="d.id">
+            <li :style="i ? 'border-top:1px solid #E6D3B3' : ''" x-data="{ c: card(d) }">
+                <a :href="'/billar/' + d.id" class="block px-4 py-4 no-underline" style="color:#13304A">
+                    <div class="flex justify-between items-baseline gap-2"><span class="text-lg font-bold truncate" x-text="c.title"></span><span class="text-xs whitespace-nowrap" style="color:#6B5233" x-text="c.last"></span></div>
+                    <div class="flex items-center gap-3 mt-1.5">
+                        <span class="flex-1 min-w-0 text-sm font-semibold truncate" x-text="c.aNames"></span>
+                        <span class="text-[24px] font-extrabold whitespace-nowrap" style="font-family:var(--font-display)"><span class="bc-ta" x-text="d.wins_a"></span><span style="color:#B79E78"> – </span><span class="bc-tb" x-text="d.wins_b"></span></span>
+                        <span class="flex-1 min-w-0 text-sm font-semibold truncate text-right" x-text="c.bNames"></span>
+                    </div>
+                    <div class="mt-1 text-[13px]" style="color:#6B5233" x-text="c.verdict"></div>
+                </a>
+            </li>
+        </template>
+    </ol>
+    <p x-show="!loading && !error && !duels.length" x-cloak class="bc-empty">Aún no tienes duelos. Crea uno y reta a alguien.</p>
+</div>

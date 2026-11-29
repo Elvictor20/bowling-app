@@ -1,0 +1,41 @@
+<div class="space-y-4">
+    <a href="/billar" class="text-sm font-semibold no-underline" style="color:#1D4ED8">‹ Mis duelos</a>
+    <p x-show="loading" class="text-center py-10 kalam text-lg">Afilando el lápiz…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <template x-if="d">
+        <div class="space-y-4">
+            <div><h1 class="m-0 text-[34px] leading-none break-words" x-text="title"></h1><p class="m-0 mt-1.5 text-[13px]" style="color:#6A707C" x-text="playedText"></p></div>
+            <section class="p-4" style="background:rgba(255,255,255,.92);border:1.5px solid #E3A7A2;border-radius:4px">
+                <div class="grid gap-3 text-center" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+                    <div class="min-w-0" style="border-right:1.5px dashed #E3A7A2" x-data="{ get n() { return d.wins_a }, tallyColor: 'var(--team-a)' }">
+                        <div class="text-[13px] font-bold break-words" x-text="aNames"></div>
+                        <div class="kalam font-bold text-[56px] leading-none mt-1 bc-ta" x-text="d.wins_a"></div>
+                        <div class="mt-1 min-h-[22px] px-1">{% include "themes/papel/tally.html" %}</div>
+                    </div>
+                    <div class="min-w-0" x-data="{ get n() { return d.wins_b }, tallyColor: 'var(--team-b)' }">
+                        <div class="text-[13px] font-bold break-words" x-text="bNames"></div>
+                        <div class="kalam font-bold text-[56px] leading-none mt-1 bc-tb" x-text="d.wins_b"></div>
+                        <div class="mt-1 min-h-[22px] px-1">{% include "themes/papel/tally.html" %}</div>
+                    </div>
+                </div>
+            </section>
+            <p class="postit m-0 px-4 py-3 kalam font-bold text-[21px] text-center" x-text="verdict"></p>
+            <p class="m-0 text-center text-xs" style="color:#6A707C" x-text="drawsText"></p>
+            <button type="button" @click="openAdd()" class="bc-btn-solid kalam text-lg w-full py-3">Apuntar partida</button>
+            <div class="flex items-center justify-between"><h2 class="m-0 text-[24px]">Partidas</h2>
+                <button type="button" x-show="d.games_played" @click="removeLast()" class="text-[13px] font-semibold py-1.5 red">Borrar la última apuntada</button></div>
+            <table class="w-full border-collapse" style="background:rgba(255,255,255,.88)" x-show="d.games_played">
+                <tbody>
+                    <template x-for="g in games" :key="g.id">
+                        <tr>
+                            <td class="text-center kalam font-bold text-xl w-10" style="border:1.5px solid #E3A7A2" :class="g.result === 'A' ? 'bc-ta' : g.result === 'B' ? 'bc-tb' : ''" x-text="g.badge"></td>
+                            <td class="px-2 py-2" style="border:1.5px solid #E3A7A2"><span class="block kalam font-bold text-[18px] leading-tight" style="color:#1D4ED8" x-text="g.title"></span><span class="block text-xs" style="color:#6A707C" x-text="g.reason"></span></td>
+                            <td class="px-2 text-xs text-right whitespace-nowrap" style="border:1.5px solid #E3A7A2;color:#6A707C" x-text="g.when"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+            <p x-show="!d.games_played" class="postit m-0 p-4 kalam text-lg">Aún no hay partidas. ¡Apunta la primera!</p>
+        </div>
+    </template>
+</div>
