@@ -1,6 +1,6 @@
 <section class="text-center pt-10 space-y-5">
-    <div class="neon-sign text-[44px] leading-tight">Extra</div>
+    <div class="neon-sign text-[44px] leading-tight">{{ soon_title | default("Extra") }}</div>
     <p class="neon-cyan text-lg font-semibold m-0">Próximamente</p>
-    <p class="text-[15px] max-w-xs mx-auto" style="color:#CFC4F5">En un futuro habrá algo aquí. Estamos preparando sorpresas para la bolera.</p>
+    <p class="text-[15px] max-w-xs mx-auto" style="color:#CFC4F5">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Estamos preparando sorpresas para la bolera.{% endif %}</p>
     <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6" style="box-shadow:0 0 18px rgba(255,79,216,.6)">Volver a mis salas</a>
 </section>

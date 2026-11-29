@@ -1,4 +1,4 @@
-{# Menú del avatar: Perfil, Estilo, Extra y Salir. Cada estilo pinta el botón con «avatar_class». #}
+{# Menú del avatar: Perfil, Estilo y Salir. Cada estilo pinta el botón con «avatar_class». #}
 <div class="relative bc-user" x-data="userMenu()" @keydown.escape.window="open = false" @click.outside="open = false">
     <button type="button" class="{{ avatar_class | default('bc-avatar') }}" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu" aria-label="Menú de usuario">
         <span x-text="initial">·</span>
@@ -15,10 +15,6 @@
                 {% for t in THEMES %}<option value="{{ t.id }}"{% if t.id == theme %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
             </select>
         </label>
-        <a href="/extra" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
-            Extra
-        </a>
         <button type="button" @click="logout()" role="menuitem">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>
             Salir

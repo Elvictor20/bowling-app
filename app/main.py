@@ -108,6 +108,10 @@ async def get_player_achievements_page(request: Request, user_id: int):
 async def get_extra(request: Request):
     return page(request, "extra.html")
 
+@app.get("/billar", response_class=HTMLResponse)
+async def get_billar(request: Request):
+    return page(request, "billar.html")
+
 @app.get("/rooms", response_class=HTMLResponse)
 async def get_rooms(request: Request):
     return page(request, "rooms.html")

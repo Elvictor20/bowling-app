@@ -912,7 +912,7 @@ def test_every_page_renders_in_every_theme(theme_id):
     client.cookies.set("bc_theme", theme_id)
     try:
         for url in ["/", "/register", "/forgot-password", "/reset-password?token=x", "/rooms", "/rooms/1",
-                    "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra"]:
+                    "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra", "/billar"]:
             res = client.get(url)
             assert res.status_code == 200, (theme_id, url)
             assert f"theme-{theme_id}" in res.text and f"/static/css/themes/{theme_id}.css" in res.text, (theme_id, url)
@@ -936,3 +936,20 @@ def test_leaderboard_includes_the_latest_nickname():
     _play(room_id, ha, [{"user_id": 2, "score": 130, "nickname": "Segundo"}])
     lb = {e["user_id"]: e for e in client.get(f"/api/rooms/{room_id}/leaderboard", headers=ha).json()}
     assert lb[2]["nickname"] == "Segundo" and lb[1]["nickname"] is None
+
+
+@pytest.mark.parametrize("theme_id", list(themes_mod.THEMES))
+def test_bottom_bar_has_billar_and_extra_around_the_plus(theme_id):
+    client.cookies.set("bc_theme", theme_id)
+    try:
+        html = client.get("/rooms").text
+        nav = html[html.rindex("<nav"):]
+        order = [nav.index(h) for h in ('href="/rooms"', 'href="/billar"', 'href="/rooms?nueva=1"', 'href="/extra"', 'href="/profile"')]
+        assert order == sorted(order), theme_id
+        for label in ("Billar", "Extra"):
+            assert f">{label}</a>" in nav or f">{label}</span>" in nav or f"{label}\n" in nav, (theme_id, label)
+        assert 'href="/extra" role="menuitem"' not in html          # ya no está en el menú del avatar
+        billar = client.get("/billar").text
+        assert "Billar" in billar and "el billar llegará pronto" in billar
+    finally:
+        client.cookies.clear()

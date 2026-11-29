@@ -1,7 +1,7 @@
 <section class="text-center pt-10 space-y-6">
     <div class="flex justify-center">{{ mark("recreativa", 80, "x") }}</div>
-    <h1 class="m-0 text-[20px]" style="text-shadow:3px 3px 0 #E4002B">Extra</h1>
+    <h1 class="m-0 text-[20px]" style="text-shadow:3px 3px 0 #E4002B">{{ soon_title | default("Extra") }}</h1>
     <p class="px text-[10px] leading-loose m-0" style="color:#FFC800">Nivel bloqueado</p>
-    <p class="max-w-xs mx-auto font-semibold m-0" style="color:#C9D2F2">En un futuro habrá algo aquí. Sigue jugando para desbloquearlo.</p>
+    <p class="max-w-xs mx-auto font-semibold m-0" style="color:#C9D2F2">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Sigue jugando para desbloquearlo.{% endif %}</p>
     <a href="/rooms" class="inline-block px text-[10px] py-3 px-5 no-underline" style="background:#FFC800;color:#0C1B4D;box-shadow:4px 4px 0 #000">Volver</a>
 </section>

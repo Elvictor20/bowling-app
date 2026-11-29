@@ -3,7 +3,7 @@
         <div class="anton text-[80px] leading-none" style="color:#F1D27A">?</div>
         <div class="anton text-[22px]">Cromo sorpresa</div>
     </div>
-    <h1 class="m-0 text-[34px]">Extra</h1>
-    <p class="m-0 max-w-xs" style="color:#B7C2D6">En un futuro habrá algo aquí. Este cromo aún no ha salido en ningún sobre.</p>
+    <h1 class="m-0 text-[34px]">{{ soon_title | default("Extra") }}</h1>
+    <p class="m-0 max-w-xs" style="color:#B7C2D6">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Este cromo aún no ha salido en ningún sobre.{% endif %}</p>
     <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6">Volver a mis salas</a>
 </section>
