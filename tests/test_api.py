@@ -242,12 +242,12 @@ def test_password_recovery_flow(sent_resets):
 
 
 def _setup_room_with_two_players():
-    client.post("/api/auth/register", json={"email": "a@test.com", "username": "a", "password": "secreto123", "full_name": "A"})
-    client.post("/api/auth/register", json={"email": "b@test.com", "username": "b", "password": "secreto123", "full_name": "B"})
+    client.post("/api/auth/register", json={"email": "a@test.com", "username": "jugadora", "password": "secreto123", "full_name": "A"})
+    client.post("/api/auth/register", json={"email": "b@test.com", "username": "jugadorb", "password": "secreto123", "full_name": "B"})
     token = client.post("/api/auth/login", data={"username": "a@test.com", "password": "secreto123"}).json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
     room_id = client.post("/api/rooms", json={"name": "Media"}, headers=headers).json()["id"]
-    client.post(f"/api/rooms/{room_id}/members", json={"username": "b"}, headers=headers)
+    client.post(f"/api/rooms/{room_id}/members", json={"username": "jugadorb"}, headers=headers)
     return room_id, headers
 
 
@@ -312,8 +312,8 @@ def test_impossible_strikes_and_spares_are_rejected(score):
 
 def _setup_room_with_three_players():
     room_id, headers = _setup_room_with_two_players()
-    client.post("/api/auth/register", json={"email": "c@test.com", "username": "c", "password": "secreto123", "full_name": "C"})
-    client.post(f"/api/rooms/{room_id}/members", json={"username": "c"}, headers=headers)
+    client.post("/api/auth/register", json={"email": "c@test.com", "username": "jugadorc", "password": "secreto123", "full_name": "C"})
+    client.post(f"/api/rooms/{room_id}/members", json={"username": "jugadorc"}, headers=headers)
     return room_id, headers
 
 
@@ -495,7 +495,7 @@ def test_most_fit_compares_last_three_with_own_average():
     for s in (200, 200, 190, 180):               # media 192,5, últimas 3 = 190 → -2,5
         _play(room_id, headers, [{"user_id": 2, "score": s}])
     fit = client.get(f"/api/rooms/{room_id}/stats", headers=headers).json()["records"]["most_fit"]
-    assert fit["username"] == "A" and fit["improvement"] == 26.0
+    assert fit["username"] == "jugadora" and fit["improvement"] == 26.0
 
 
 
@@ -538,7 +538,7 @@ def test_achievements_levels_progress_and_details():
     _play(room_id, headers, [{"user_id": 1, "score": 205, "strikes": 3, "spares": 7, "frames_data": STRIKE_FRAMES},
                              {"user_id": 2, "score": 120, "strikes": 1, "spares": 2}])
     page = client.get("/api/users/me/achievements", headers=headers).json()
-    assert page["user"]["username"] == "a" and page["total"] == len(ach_engine.ACHIEVEMENTS)
+    assert page["user"]["username"] == "jugadora" and page["total"] == len(ach_engine.ACHIEVEMENTS)
     a = {x["id"]: x for x in page["achievements"]}
     assert a["first_game"]["unlocked"] and a["first_game"]["unlocked_at"].endswith("Z")
     assert a["aim"]["level"] == 2 and a["aim"]["level_name"] == "Club de los 200" and a["aim"]["goal"] == 250
@@ -618,7 +618,8 @@ def test_others_achievements_need_a_shared_room():
     room_id, headers = _setup_room_with_two_players()
     assert client.get("/api/users/2/achievements", headers=headers).json()["user"]["full_name"] == "B"
     _register("extrano")
-    assert client.get("/api/users/3/achievements", headers=headers).status_code == 404
+    assert client.get("/api/users/3/achievements", headers=headers).status_code == 200   # cualquiera puede verlos
+    assert client.get("/api/users/999/achievements", headers=headers).status_code == 404
 
 
 def test_backfill_saves_existing_achievements_silently():
@@ -716,8 +717,8 @@ def test_game_notifications(pushes):
     assert b["record"]["title"].startswith("🏆 ¡Has batido el récord")
     # C no ha jugado, pero B le ha adelantado en el top y se ha batido el récord de la sala
     c = {p["type"]: p for p in _to(pushes, "c")}
-    assert c["ranking"]["title"].startswith("📉 Te han adelantado") and "B te ha adelantado" in c["ranking"]["body"]
-    assert "B ha hecho 210 puntos" in c["record"]["body"]
+    assert c["ranking"]["title"].startswith("📉 Te han adelantado") and "jugadorb te ha adelantado" in c["ranking"]["body"]
+    assert "jugadorb ha hecho 210 puntos" in c["record"]["body"]
     assert _to(pushes, "a") == []                      # quien apunta la partida no recibe avisos de ella
 
 
@@ -788,7 +789,7 @@ def test_night_winner_is_announced_after_the_session(pushes):
         db.close()
     a, b = _to(pushes, "a")[-1], _to(pushes, "b")[-1]
     assert a["title"] == "👑 ¡Has ganado la noche en Media!" and a["type"] == "night"
-    assert b["title"] == "👑 A gana la noche en Media" and b["body"] == "Tú quedaste 2.º de 2 el jueves."
+    assert b["title"] == "👑 jugadora gana la noche en Media" and b["body"] == "Tú quedaste 2.º de 2 el jueves."
 
 
 def test_resubscribe_keeps_the_owner(pushes):
@@ -832,7 +833,7 @@ def test_editors_schedule_the_next_game_and_the_room_is_notified(pushes):
     res = client.put(f"/api/rooms/{room_id}/next-game", headers=hb, json=body)
     assert res.status_code == 200, res.text
     data = res.json()
-    assert data["place"] == "Bowling Center" and data["created_by"] == "B"
+    assert data["place"] == "Bowling Center" and data["created_by"] == "jugadorb"
     assert data["starts_at"] == when.astimezone(_tz.utc).strftime("%Y-%m-%dT%H:%M:00Z")
     assert client.get(f"/api/rooms/{room_id}/next-game", headers=hc).json()["note"] == "Reservad pista"
     # Avisa a todos menos a quien la fija
@@ -840,7 +841,7 @@ def test_editors_schedule_the_next_game_and_the_room_is_notified(pushes):
     for name in ("a", "c"):
         (p,) = _to(pushes, name)
         assert p["type"] == "schedule" and p["title"].startswith("📅 Bolos ") and p["title"].endswith("a las 20:30")
-        assert p["body"] == "B ha fijado la próxima partida de Media · Bowling Center." and p["url"] == f"/rooms/{room_id}"
+        assert p["body"] == "jugadorb ha fijado la próxima partida de Media · Bowling Center." and p["url"] == f"/rooms/{room_id}"
 
 
 def test_changing_the_time_notifies_but_editing_the_note_does_not(pushes):
@@ -913,7 +914,7 @@ def test_every_page_renders_in_every_theme(theme_id):
     try:
         for url in ["/", "/register", "/forgot-password", "/reset-password?token=x", "/rooms", "/rooms/1",
                     "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra", "/billar",
-                    "/billar/nuevo", "/billar/1"]:
+                    "/billar/nuevo", "/billar/1", "/players/2"]:
             res = client.get(url)
             assert res.status_code == 200, (theme_id, url)
             assert f"theme-{theme_id}" in res.text and f"/static/css/themes/{theme_id}.css" in res.text, (theme_id, url)
@@ -1005,7 +1006,7 @@ def test_duel_one_vs_one_with_games_dates_and_last_deletion():
     assert data["wins_a"] == 1 and data["wins_b"] == 1 and data["draws"] == 1 and data["games_played"] == 3
     # Ordenadas por fecha de juego, de la más reciente a la más antigua; el empate no guarda motivo
     assert [g["result"] for g in data["games"]] == ["B", "DRAW", "A"] and data["games"][1]["reason"] is None
-    assert data["games"][0]["recorded_by"] == "Dan"
+    assert data["games"][0]["recorded_by"] == "dan"
     # No se pueden apuntar partidas futuras ni victorias sin motivo
     assert client.post(url, headers=hs["vic"], json={"result": "A", "reason": "ALL", "played_at": (now + _td(hours=1)).isoformat()}).status_code == 422
     assert client.post(url, headers=hs["vic"], json={"result": "A", "played_at": now.isoformat()}).status_code == 422
@@ -1027,3 +1028,55 @@ def test_duel_teams_validation_and_names():
     other = client.post("/api/duels", headers=hs["vic"], json={"team_a": [l], "team_b": [m]}).json()
     assert client.get(f"/api/duels/{other['id']}", headers=hs["vic"]).status_code == 200
     assert client.request("DELETE", f"/api/duels/{other['id']}/games/last", headers=hs["vic"]).status_code == 404
+
+
+# ---------- usuarios ----------
+def test_username_rules_apply_when_registering_and_ignore_case():
+    bad = {"email": "malo@test.com", "password": "secreto123", "full_name": "Malo"}
+    for name in ("con espacio", "ab", "x" * 31, "ñandú"):
+        assert client.post("/api/auth/register", json={**bad, "username": name}).status_code == 422, name
+    assert client.post("/api/auth/register", json={**bad, "username": "  Mayus.Cula ", "full_name": " Malo "}).status_code == 200
+    # Mayúsculas y minúsculas son el mismo usuario: ni al registrarse ni al cambiarlo
+    res = client.post("/api/auth/register", json={**bad, "email": "otro@test.com", "username": "mayus.cula"})
+    assert res.status_code == 400 and "en uso" in res.json()["detail"]
+    _register("cambia")
+    h = _login("cambia@test.com")
+    assert client.patch("/api/users/me", json={"username": "MAYUS.CULA"}, headers=h).status_code == 400
+    assert client.patch("/api/users/me", json={"username": "Cambia"}, headers=h).status_code == 200   # el suyo, en otra forma
+
+
+def test_invite_ignores_case_and_rooms_hide_contact_details():
+    _register("dueno"); _register("Invitada", "invitada@test.com")
+    h = _login("dueno@test.com")
+    room_id = client.post("/api/rooms", json={"name": "Mayusculas"}, headers=h).json()["id"]
+    assert client.post(f"/api/rooms/{room_id}/members", json={"username": "@invitada"}, headers=h).status_code == 200
+    members = client.get(f"/api/rooms/{room_id}/members", headers=h).json()
+    assert {m["user"]["username"] for m in members} == {"dueno", "Invitada"}
+    assert all("email" not in m["user"] and "phone_number" not in m["user"] for m in members)
+
+
+def test_anyone_can_see_a_public_profile_without_contact_details():
+    _register("publico"); _register("curioso")
+    h = _login("curioso@test.com")
+    pid = client.get("/api/users/search?q=publico", headers=h).json()[0]["id"]
+    prof = client.get(f"/api/users/{pid}", headers=h).json()
+    assert prof["username"] == "publico" and prof["full_name"] == "Publico" and prof["games_played"] == 0
+    assert "email" not in prof and "phone_number" not in prof
+    assert client.get("/api/users/99999", headers=h).status_code == 404
+    assert client.get(f"/api/users/{pid}").status_code == 401
+    assert client.get("/api/users/me", headers=h).json()["username"] == "curioso"   # /me sigue siendo el suyo
+
+
+@pytest.mark.parametrize("theme_id", list(themes_mod.THEMES))
+def test_names_link_to_profiles_and_player_page_has_no_settings(theme_id):
+    client.cookies.set("bc_theme", theme_id)
+    try:
+        room = client.get("/rooms/1").text
+        assert "'/players/' + entry.user_id" in room and "entry.username" in room and "entry.full_name" not in room, theme_id
+        player = client.get("/players/5").text
+        assert "profileData(5)" in player and "achHref" in player
+        assert "startEdit()" not in player and "requestPasswordReset" not in player
+        duel = client.get("/billar/1").text
+        assert 'x-html="aLinks"' in duel and 'x-html="bLinks"' in duel
+    finally:
+        client.cookies.clear()

@@ -109,11 +109,11 @@
                 <div class="flex-1 flex items-center ml-2 min-w-0">
                     <div :style="avatarStyle(entry.user_id)"
                         class="w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0">
-                        <span x-text="entry.full_name.charAt(0).toUpperCase()"></span>
+                        <span x-text="entry.username.charAt(0).toUpperCase()"></span>
                     </div>
                     <div class="ml-3 truncate">
                         <div class="font-bold text-gray-100 flex items-center">
-                            <span class="truncate" x-text="entry.full_name"></span>
+                            <a class="bc-plink truncate" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
 
                             <!-- Permisos (solo el propietario) -->
                             <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" x-cloak
@@ -172,7 +172,7 @@
                                 x-text="new Date(game.played_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})"></span>
                         </div>
                         <div x-show="game.winner" class="text-sm text-gray-400 mt-2 flex items-center gap-1">
-                            🏆 <span class="font-bold text-gray-100" x-text="game.winner?.user.full_name"></span>
+                            🏆 <a class="bc-plink font-bold text-gray-100" :href="'/players/' + game.winner?.user_id" x-text="game.winner?.user.username"></a>
                             <span>gana la partida</span>
                         </div>
                         <div x-show="!game.isDetailed"
@@ -188,9 +188,9 @@
                                         :class="{'text-yellow-400': sc.rank === 1, 'text-gray-300': sc.rank === 2, 'text-amber-600': sc.rank === 3, 'text-gray-500': sc.rank > 3}"
                                         x-text="'#' + sc.rank"></span>
                                     <div class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold"
-                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.full_name.charAt(0).toUpperCase()"></div>
-                                    <span class="flex-1 min-w-0 truncate font-medium text-gray-200"
-                                        x-text="sc.user.full_name"></span>
+                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.username.charAt(0).toUpperCase()"></div>
+                                    <a class="bc-plink flex-1 min-w-0 truncate font-medium text-gray-200"
+                                        :href="'/players/' + sc.user_id" x-text="sc.user.username"></a>
                                     <span class="shrink-0 text-xs text-gray-400 whitespace-nowrap"
                                         :title="sc.strikes + ' plenos, ' + sc.spares + ' semiplenos'">
                                         🎳 <span class="font-semibold text-gray-300" x-text="sc.strikes"></span>
@@ -224,8 +224,8 @@
                             <div class="overflow-x-auto pb-2 hide-scrollbar">
                                 <div class="font-bold text-gray-200 mb-3 flex items-center gap-2">
                                     <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
-                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.full_name.charAt(0).toUpperCase()"></div>
-                                    <span x-text="sc.user.full_name"></span>
+                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.username.charAt(0).toUpperCase()"></div>
+                                    <a class="bc-plink" :href="'/players/' + sc.user_id" x-text="sc.user.username"></a>
                                     <span class="text-primary" x-text="sc.score + ' pts'"></span>
                                 </div>
                                 <!-- Traditional Scoreboard Display -->

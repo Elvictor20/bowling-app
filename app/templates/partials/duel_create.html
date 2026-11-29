@@ -17,7 +17,7 @@
                     <template x-for="u in (side === 'A' ? teamA : teamB)" :key="u.id">
                         <div class="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg text-sm font-semibold text-gray-100" :class="side === 'A' ? 'bc-ta-bg' : 'bc-tb-bg'">
                             <span class="flex-1 min-w-0 truncate" x-text="label(u)"></span>
-                            <button type="button" @click="remove(u, side)" class="w-7 h-7 rounded-md text-base" :class="side === 'A' ? 'bc-ta' : 'bc-tb'" :aria-label="'Quitar a ' + u.full_name">×</button>
+                            <button type="button" @click="remove(u, side)" class="w-7 h-7 rounded-md text-base" :class="side === 'A' ? 'bc-ta' : 'bc-tb'" :aria-label="'Quitar a ' + u.username">×</button>
                         </div>
                     </template>
                     <p x-show="!(side === 'A' ? teamA : teamB).length" class="m-0 text-xs text-gray-500">Nadie todavía</p>
@@ -35,13 +35,13 @@
         <ul class="list-none m-0 mt-1 p-0">
             <template x-for="u in visibleResults" :key="u.id">
                 <li class="flex items-center gap-2.5 py-2 border-t border-gray-800">
-                    <span class="w-9 h-9 shrink-0 rounded-full bg-gray-800 text-gray-300 font-bold flex items-center justify-center" x-text="u.full_name.charAt(0).toUpperCase()"></span>
+                    <span class="w-9 h-9 shrink-0 rounded-full bg-gray-800 text-gray-300 font-bold flex items-center justify-center" x-text="u.username.charAt(0).toUpperCase()"></span>
                     <span class="flex-1 min-w-0">
-                        <span class="block text-[15px] font-semibold text-gray-100 truncate" x-text="u.full_name"></span>
-                        <span class="block text-xs text-gray-500" x-text="'@' + u.username"></span>
+                        <span class="block text-[15px] font-semibold text-gray-100 truncate" x-text="u.username"></span>
+                        <span class="block text-xs text-gray-500 truncate" x-text="u.full_name"></span>
                     </span>
-                    <button type="button" @click="add(u, 'A')" class="h-9 px-3 rounded-full border bc-ta-bd bc-ta text-[13px] font-bold" :aria-label="'Añadir a ' + u.full_name + ' al equipo A'">A</button>
-                    <button type="button" @click="add(u, 'B')" class="h-9 px-3 rounded-full border bc-tb-bd bc-tb text-[13px] font-bold" :aria-label="'Añadir a ' + u.full_name + ' al equipo B'">B</button>
+                    <button type="button" @click="add(u, 'A')" class="h-9 px-3 rounded-full border bc-ta-bd bc-ta text-[13px] font-bold" :aria-label="'Añadir a ' + u.username + ' al equipo A'">A</button>
+                    <button type="button" @click="add(u, 'B')" class="h-9 px-3 rounded-full border bc-tb-bd bc-tb text-[13px] font-bold" :aria-label="'Añadir a ' + u.username + ' al equipo B'">B</button>
                 </li>
             </template>
         </ul>

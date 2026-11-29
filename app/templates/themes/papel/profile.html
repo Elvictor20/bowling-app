@@ -1,8 +1,8 @@
-<p x-show="loading" class="text-center py-10 kalam text-lg">Buscando tu hoja…</p>
+<p x-show="loading" class="text-center py-10 kalam text-lg">Buscando la hoja…</p>
 <section x-show="!loading && user" x-cloak>
     <div class="text-xs font-semibold red">Jugador</div>
-    <h1 class="m-0 text-[42px] leading-tight" x-text="user?.full_name"></h1>
-    <p class="m-0 kalam text-lg" style="color:#5B6170">@<span x-text="user?.username"></span></p>
+    <h1 class="m-0 text-[42px] leading-tight" x-text="user?.username"></h1>
+    <p class="m-0 kalam text-lg" style="color:#5B6170"><span x-text="user?.full_name"></span></p>
 </section>
 <table x-show="!loading && user" x-cloak class="w-full border-collapse text-center" style="background:rgba(255,255,255,.85)">
     <thead><tr class="text-xs font-bold red"><th class="py-1" style="border:1.5px solid #C8332B">Puntos</th><th class="py-1" style="border:1.5px solid #C8332B">Plenos (X)</th><th class="py-1" style="border:1.5px solid #C8332B">Semiplenos (/)</th></tr></thead>
@@ -12,7 +12,7 @@
     <div class="kalam text-[15px]" style="color:#6B5A00">Motes</div>
     <div class="kalam font-bold text-[22px]" x-text="(user?.nicknames || []).join(', ')"></div>
 </section>
-<a href="/profile/achievements" x-show="!loading && ach" x-cloak class="block p-4 no-underline rounded-md" style="background:#fff;border:2px solid #1D4ED8;color:#2E3440">
+<a href="/profile/achievements" :href="achHref" x-show="!loading && ach" x-cloak class="block p-4 no-underline rounded-md" style="background:#fff;border:2px solid #1D4ED8;color:#2E3440">
     <div class="flex justify-between items-baseline"><span class="kalam font-bold text-[24px]" style="color:#1D4ED8">Logros</span><span class="text-sm font-bold red">Ver todos ›</span></div>
     <div class="text-sm"><b x-text="ach?.unlocked"></b> de <span x-text="ach?.total"></span> conseguidos</div>
     <div class="flex gap-1 mt-2 flex-wrap"><template x-for="i in (ach ? ach.total : 0)" :key="i"><span class="w-3 h-3 border" :style="i <= (ach ? ach.unlocked : 0) ? 'background:#1D4ED8;border-color:#1D4ED8' : 'border-color:#9AA0AA'"></span></template></div>

@@ -9,13 +9,13 @@
                 <div class="card-cut card-gold p-3 h-48 flex flex-col justify-between" :style="lead === 'B' ? 'filter:saturate(.55) brightness(.85)' : ''">
                     <div class="text-[11px] font-extrabold">Equipo A</div>
                     <div class="anton text-[72px] leading-none text-center" x-text="d.wins_a"></div>
-                    <div class="anton text-[17px] leading-tight break-words" x-text="aNames"></div>
+                    <div class="anton text-[17px] leading-tight break-words" x-html="aLinks"></div>
                 </div>
                 <div class="text-center"><div class="anton text-[22px]" style="color:#F1D27A">VS</div><div class="text-[11px] mt-1 whitespace-nowrap" style="color:#8D9BB3" x-text="drawsText"></div></div>
                 <div class="card-cut card-silver p-3 h-48 flex flex-col justify-between text-right" :style="lead === 'A' ? 'filter:saturate(.55) brightness(.85)' : ''">
                     <div class="text-[11px] font-extrabold">Equipo B</div>
                     <div class="anton text-[72px] leading-none text-center" x-text="d.wins_b"></div>
-                    <div class="anton text-[17px] leading-tight break-words" x-text="bNames"></div>
+                    <div class="anton text-[17px] leading-tight break-words" x-html="bLinks"></div>
                 </div>
             </section>
             <p class="m-0 rounded-[14px] px-3 py-3 text-center anton text-[20px]" style="background:#18233A;border:1px solid #2B3A57;color:#F1D27A" x-text="verdict"></p>

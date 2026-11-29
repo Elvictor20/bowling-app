@@ -7,6 +7,8 @@ import secrets
 from .. import models, schemas, auth, database
 from ..services.email import emails_enabled, send_welcome_email, send_reset_password_email
 
+from ..users_lookup import username_taken as crud_username_taken, by_username  # noqa: E402
+
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register", response_model=schemas.UserResponse)
@@ -15,9 +17,8 @@ def register(user: schemas.UserCreate, background_tasks: BackgroundTasks, db: Se
     if db_user_email:
         raise HTTPException(status_code=400, detail="Email already registered")
         
-    db_user_username = db.query(models.User).filter(models.User.username == user.username).first()
-    if db_user_username:
-        raise HTTPException(status_code=400, detail="Username already registered")
+    if crud_username_taken(db, user.username):
+        raise HTTPException(status_code=400, detail="Ese nombre de usuario ya está en uso")
     
     hashed_password = auth.get_password_hash(user.password)
     new_user = models.User(

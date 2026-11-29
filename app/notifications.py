@@ -59,7 +59,7 @@ def game_saved(db: Session, game: models.Game, recorder: models.User, new_achiev
     """Avisos al guardar una partida. nicknames: [(user_id, mote)] puestos en esta partida."""
     room = db.get(models.Room, game.room_id)
     users = {u.id: u for u in db.query(models.User).join(models.RoomMember).filter(models.RoomMember.room_id == room.id)}
-    name = lambda uid: users[uid].full_name if uid in users else "Alguien"
+    name = lambda uid: users[uid].username if uid in users else "Alguien"
     url = f"/rooms/{room.id}"
     msgs = []
 
@@ -73,7 +73,7 @@ def game_saved(db: Session, game: models.Game, recorder: models.User, new_achiev
         place = f" y quedaste {rank}.º de {len(ranked)}" if len(ranked) > 1 else ""
         msgs.append({"user_id": s.user_id, "type": "game", "url": url, "tag": f"game-{game.id}",
                      "title": f"🎳 Nueva partida en {room.name}",
-                     "body": f"{recorder.full_name} ha apuntado una partida: hiciste {s.score} puntos{place}."})
+                     "body": f"{recorder.username} ha apuntado una partida: hiciste {s.score} puntos{place}."})
 
     # Logros (quien guarda la partida ya los ve en pantalla)
     by_user = defaultdict(list)
@@ -107,7 +107,7 @@ def game_saved(db: Session, game: models.Game, recorder: models.User, new_achiev
         if uid != recorder.id:
             msgs.append({"user_id": uid, "type": "nickname", "url": "/profile", "tag": f"nick-{game.id}",
                          "title": "🏷️ Tienes un mote nuevo",
-                         "body": f"{recorder.full_name} te ha puesto «{text}» en {room.name}."})
+                         "body": f"{recorder.username} te ha puesto «{text}» en {room.name}."})
 
     # Adelantamientos en el top de Puntuación (también a quien no ha jugado esta partida)
     before, after = ranking_positions(games, exclude_game_id=game.id), ranking_positions(games)
@@ -133,7 +133,7 @@ def game_saved(db: Session, game: models.Game, recorder: models.User, new_achiev
 def member_added(db, room, user, by, background_tasks=None):
     return notify(db, [{"user_id": user.id, "type": "room", "url": f"/rooms/{room.id}", "tag": f"room-{room.id}",
                         "title": f"🚪 Te han añadido a {room.name}",
-                        "body": f"{by.full_name} te ha añadido a la sala. Ya puedes ver el ranking y las estadísticas."}],
+                        "body": f"{by.username} te ha añadido a la sala. Ya puedes ver el ranking y las estadísticas."}],
                   background_tasks)
 
 
@@ -144,7 +144,7 @@ def role_changed(db, room, user, role, by, background_tasks=None):
         "OWNER": ("👑 Ahora eres propietario", "puedes invitar a gente y cambiar los permisos."),
     }[role]
     return notify(db, [{"user_id": user.id, "type": "room", "url": f"/rooms/{room.id}", "tag": f"room-{room.id}",
-                        "title": f"{text[0]} en {room.name}", "body": f"{by.full_name} ha cambiado tu rol: {text[1]}"}],
+                        "title": f"{text[0]} en {room.name}", "body": f"{by.username} ha cambiado tu rol: {text[1]}"}],
                   background_tasks)
 
 
@@ -156,11 +156,11 @@ def scheduled_game_set(db, room, game, by, change: str, background_tasks=None):
     when = when_text(game.starts_at)
     place = f" · {game.place}" if game.place else ""
     if change == "canceled":
-        title, body = f"❌ Cancelada la partida de {when}", f"{by.full_name} ha cancelado la partida de {room.name}."
+        title, body = f"❌ Cancelada la partida de {when}", f"{by.username} ha cancelado la partida de {room.name}."
     elif change == "moved":
-        title, body = f"🔁 Cambio: bolos {when}", f"{by.full_name} ha cambiado la partida de {room.name}{place}."
+        title, body = f"🔁 Cambio: bolos {when}", f"{by.username} ha cambiado la partida de {room.name}{place}."
     else:
-        title, body = f"📅 Bolos {when}", f"{by.full_name} ha fijado la próxima partida de {room.name}{place}."
+        title, body = f"📅 Bolos {when}", f"{by.username} ha fijado la próxima partida de {room.name}{place}."
     members = [m.user_id for m in db.query(models.RoomMember).filter(models.RoomMember.room_id == room.id)]
     return notify(db, [{"user_id": uid, "type": "schedule", "url": f"/rooms/{room.id}", "tag": f"schedule-{room.id}",
                         "title": title, "body": body} for uid in members if uid != by.id], background_tasks)
@@ -196,7 +196,7 @@ def announce_nights(db: Session, now: dt.datetime) -> int:
         table = sorted(((sum(v) / len(v), uid) for uid, v in acc.items()), reverse=True)
         best = table[0][0]
         winners = [uid for avg, uid in table if avg == best]
-        names = {u.id: u.full_name for u in db.query(models.User).filter(models.User.id.in_(acc))}
+        names = {u.id: u.username for u in db.query(models.User).filter(models.User.id.in_(acc))}
         win_label = _names([names[u] for u in winners])
         day = WEEKDAYS[night.weekday()]
         for avg, uid in table:

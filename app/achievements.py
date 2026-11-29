@@ -394,7 +394,7 @@ def notice(row: models.UserAchievement, user: models.User = None) -> dict:
     a = BY_ID[row.achievement_id]
     tier_name = a.tiers[row.level - 1][1]
     return {
-        "user_id": row.user_id, "full_name": user.full_name if user else None,
+        "user_id": row.user_id, "full_name": user.full_name if user else None, "username": user.username if user else None,
         "id": a.id, "icon": a.icon, "title": tier_name or a.title,
         "level": row.level, "max_level": len(a.tiers),
         "level_name": LEVEL_NAMES[row.level] if len(a.tiers) > 1 else None,

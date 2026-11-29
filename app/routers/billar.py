@@ -49,7 +49,7 @@ def _get_duel(duel_id: int, user: models.User, db: Session) -> models.Duel:
 
 
 def _detail(duel: models.Duel, db: Session) -> dict:
-    names = {u.id: u.full_name for u in db.query(models.User).filter(models.User.id.in_({g.recorded_by for g in duel.games if g.recorded_by}))}
+    names = {u.id: u.username for u in db.query(models.User).filter(models.User.id.in_({g.recorded_by for g in duel.games if g.recorded_by}))}
     games = sorted(duel.games, key=lambda g: (g.played_at, g.id), reverse=True)
     out = _summary(duel)
     out["games"] = [{"id": g.id, "result": g.result, "reason": g.reason, "played_at": g.played_at,

@@ -6,7 +6,7 @@
         <div class="space-y-4">
             <section>
                 <h1 class="m-0 text-[42px] leading-none">Logros</h1>
-                <p class="m-0 mt-1 text-sm" style="color:#5A4428"><span x-text="page.user.full_name"></span>: <b x-text="page.unlocked"></b> de <span x-text="page.total"></span></p>
+                <p class="m-0 mt-1 text-sm" style="color:#5A4428"><span x-text="page.user.username"></span>: <b x-text="page.unlocked"></b> de <span x-text="page.total"></span></p>
                 <div class="relative h-4 mt-3"><div class="absolute inset-x-0 top-[7px] h-0.5" style="background:#C9A574"></div><div class="absolute left-0 top-[7px] h-0.5"  :style="`background:#13304A;${`width:${page.unlocked / page.total * 100}%`}`"></div><div class="absolute top-0 w-4 h-4 rounded-full"  :style="`background:#C8102E;${`left:calc(${page.unlocked / page.total * 100}% - 16px)`}`"></div></div>
                 <div class="flex gap-4 mt-2 text-xs font-semibold" style="color:#5A4428"><span x-text="tierCount(3) + ' de oro'"></span><span x-text="tierCount(2) + ' de plata'"></span><span x-text="tierCount(1) + ' de bronce'"></span></div>
             </section>

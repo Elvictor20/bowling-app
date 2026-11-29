@@ -8,12 +8,12 @@
             <section class="p-4" style="background:rgba(255,255,255,.92);border:1.5px solid #E3A7A2;border-radius:4px">
                 <div class="grid gap-3 text-center" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
                     <div class="min-w-0" style="border-right:1.5px dashed #E3A7A2" x-data="{ get n() { return d.wins_a }, tallyColor: 'var(--team-a)' }">
-                        <div class="text-[13px] font-bold break-words" x-text="aNames"></div>
+                        <div class="text-[13px] font-bold break-words" x-html="aLinks"></div>
                         <div class="kalam font-bold text-[56px] leading-none mt-1 bc-ta" x-text="d.wins_a"></div>
                         <div class="mt-1 min-h-[22px] px-1">{% include "themes/papel/tally.html" %}</div>
                     </div>
                     <div class="min-w-0" x-data="{ get n() { return d.wins_b }, tallyColor: 'var(--team-b)' }">
-                        <div class="text-[13px] font-bold break-words" x-text="bNames"></div>
+                        <div class="text-[13px] font-bold break-words" x-html="bLinks"></div>
                         <div class="kalam font-bold text-[56px] leading-none mt-1 bc-tb" x-text="d.wins_b"></div>
                         <div class="mt-1 min-h-[22px] px-1">{% include "themes/papel/tally.html" %}</div>
                     </div>

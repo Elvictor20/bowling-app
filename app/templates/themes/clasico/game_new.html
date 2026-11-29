@@ -11,7 +11,7 @@
             <select x-model="selectedUserId" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 outline-none">
                 <option value="">-- Seleccionar --</option>
                 <template x-for="member in availableMembers" :key="member.user.id">
-                    <option :value="member.user.id" x-text="member.user.full_name"></option>
+                    <option :value="member.user.id" x-text="member.user.username"></option>
                 </option>
                 </template>
             </select>

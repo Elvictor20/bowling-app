@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 import datetime
 import math
 from typing import List, Literal, Optional
+from ..users_lookup import by_username
 from .. import achievements, models, notifications, schemas, auth, database
 from sqlalchemy import func, desc, asc
 from ..timeutil import APP_TIMEZONE
@@ -87,13 +88,13 @@ def add_room_member(room_id: int, member_data: schemas.RoomMemberCreate, backgro
     if not membership or membership.role != models.RoleEnum.OWNER:
         raise HTTPException(status_code=403, detail="Not authorized to add members")
         
-    user_to_add = db.query(models.User).filter(models.User.username == member_data.username).first()
+    user_to_add = by_username(db, member_data.username)
     if not user_to_add:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail="No hay nadie con ese usuario")
         
     existing = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == user_to_add.id).first()
     if existing:
-        raise HTTPException(status_code=400, detail="User already in room")
+        raise HTTPException(status_code=400, detail="Ya está en la sala")
         
     new_member = models.RoomMember(room_id=room_id, user_id=user_to_add.id, role=models.RoleEnum.VIEWER)
     db.add(new_member)
@@ -162,6 +163,7 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
         leaderboard.append({
             "user_id": member.id,
             "full_name": member.full_name,
+            "username": member.username,
             "games_played": games,
             "average": round1(ranking_average(score, strikes, spares, games)),
             "total_score": score,
@@ -244,7 +246,7 @@ def get_room_stats(room_id: int, current_user: models.User = Depends(auth.get_cu
     members = db.query(models.User).join(models.RoomMember).filter(models.RoomMember.room_id == room_id).all()
     
     labels = []
-    players_data = {m.id: {"username": m.full_name, "scores": [], "details": [], "real_scores": []} for m in members}
+    players_data = {m.id: {"username": m.username, "scores": [], "details": [], "real_scores": []} for m in members}
     
     highest_score_val = -1
     highest_score_record = None
@@ -371,7 +373,7 @@ def _to_utc_naive(value: datetime.datetime) -> datetime.datetime:
 def _scheduled_out(db, game):
     author = db.get(models.User, game.created_by) if game.created_by else None
     return {"starts_at": game.starts_at, "place": game.place, "note": game.note,
-            "created_by": author.full_name if author else None, "updated_at": game.updated_at}
+            "created_by": author.username if author else None, "updated_at": game.updated_at}
 
 
 def _upcoming(db, room_id):

@@ -6,7 +6,7 @@
         <div class="space-y-4">
             <section class="text-center space-y-2">
                 <h1 class="neon-sign m-0 text-[30px] leading-tight">Logros</h1>
-                <p class="neon-cyan m-0 font-semibold" x-text="page.user.full_name"></p>
+                <p class="neon-cyan m-0 font-semibold" x-text="page.user.username"></p>
                 <div class="neon-box rounded-2xl p-4 text-left">
                     <div class="flex justify-between text-sm"><span><b x-text="page.unlocked"></b> de <span x-text="page.total"></span> conseguidos</span><b class="neon-yellow" x-text="Math.round(page.unlocked / page.total * 100) + ' %'"></b></div>
                     <div class="h-2.5 rounded-full mt-2 overflow-hidden" style="background:#261654"><div class="h-full rounded-full"  :style="`background:linear-gradient(90deg,#3DF2FF,#FF4FD8);box-shadow:0 0 10px #FF4FD8;${`width:${page.unlocked / page.total * 100}%`}`"></div></div>

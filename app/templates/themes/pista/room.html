@@ -43,8 +43,8 @@
                     {% set pin_fill = "entry.rank === 1 ? '#F2C14E' : entry.rank === 2 ? '#D9DEE6' : entry.rank === 3 ? '#E0A46E' : '#FFFDF8'" %}{% include "themes/pista/pin.html" %}
                     <span class="w-5 font-extrabold text-[15px]" style="color:#7A6040" x-text="entry.rank || '–'"></span>
                     <div class="flex-1 min-w-0">
-                        <div class="font-bold text-[17px] flex items-center gap-1.5"><span class="truncate" x-text="entry.full_name"></span>
-                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" style="color:#7A6040" :aria-label="'Permisos de ' + entry.full_name">⚙</button></div>
+                        <div class="font-bold text-[17px] flex items-center gap-1.5"><a class="bc-plink truncate" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" style="color:#7A6040" :aria-label="'Permisos de ' + entry.username">⚙</button></div>
                         <div class="text-xs truncate" style="color:#6B5233" x-text="metaFor(entry)"></div>
                     </div>
                     <span class="font-extrabold text-[22px]" x-text="valueEs(entry)"></span>

@@ -50,10 +50,10 @@
             </template>
         </div>
         <section x-show="leader" class="p-4 rounded-[20px] flex items-center gap-3.5" style="background:#1E1147;border:1px solid #4b2f8f">
-            <div class="w-[52px] h-[52px] shrink-0 rounded-full flex items-center justify-center font-extrabold text-xl" style="color:#140A30;background:#E8FF5A;box-shadow:0 0 16px rgba(232,255,90,.55)" x-text="leader && leader.full_name.charAt(0).toUpperCase()"></div>
+            <div class="w-[52px] h-[52px] shrink-0 rounded-full flex items-center justify-center font-extrabold text-xl" style="color:#140A30;background:#E8FF5A;box-shadow:0 0 16px rgba(232,255,90,.55)" x-text="leader && leader.username.charAt(0).toUpperCase()"></div>
             <div class="flex-1 min-w-0">
                 <div class="text-xs font-semibold" style="color:#E8FF5A">Primero de la sala</div>
-                <div class="text-xl font-extrabold truncate" x-text="leader && leader.full_name"></div>
+                <a class="bc-plink block text-xl font-extrabold truncate" :href="leader ? '/players/' + leader.user_id : '#'" x-text="leader && leader.username"></a>
                 <div class="text-xs truncate" style="color:#A99BD6" x-text="leader && metaFor(leader)"></div>
             </div>
             <div class="text-right">
@@ -66,8 +66,8 @@
                 <li class="flex items-center gap-3 py-3 px-1" style="border-bottom:1px solid #261654" :class="!entry.games_played && 'opacity-60'">
                     <span class="w-7 text-center font-extrabold neon-cyan" x-text="entry.rank || '–'"></span>
                     <div class="flex-1 min-w-0">
-                        <div class="font-bold flex items-center gap-1.5"><span class="truncate" x-text="entry.full_name"></span>
-                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs px-1.5 rounded" style="color:#8C7FBE" :aria-label="'Permisos de ' + entry.full_name">⚙</button></div>
+                        <div class="font-bold flex items-center gap-1.5"><a class="bc-plink truncate" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs px-1.5 rounded" style="color:#8C7FBE" :aria-label="'Permisos de ' + entry.username">⚙</button></div>
                         <div class="text-xs truncate" style="color:#8C7FBE" x-text="metaFor(entry)"></div>
                     </div>
                     <span class="text-xl font-bold" x-text="valueEs(entry)"></span>

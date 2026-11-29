@@ -7,10 +7,10 @@
             <div><h1 class="m-0 text-[14px] uppercase leading-relaxed break-words" style="text-shadow:3px 3px 0 #E4002B" x-text="title"></h1><p class="m-0 mt-1 text-[13px]" style="color:#9FAAD6" x-text="playedText"></p></div>
             <section class="pixel-box p-3" style="background:#000">
                 <div class="grid items-start gap-2 text-center" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)">
-                    <div class="min-w-0"><div class="px text-[9px] bc-ta" :class="lead === 'A' ? 'blink' : ''">1P</div><div class="text-[13px] font-semibold break-words mt-1" x-text="aNames"></div>
+                    <div class="min-w-0"><div class="px text-[9px] bc-ta" :class="lead === 'A' ? 'blink' : ''">1P</div><div class="text-[13px] font-semibold break-words mt-1" x-html="aLinks"></div>
                         <div class="px text-[34px] mt-2 bc-ta" x-text="String(d.wins_a).padStart(2, '0')"></div></div>
                     <div class="px text-[11px] pt-8" style="color:#fff">VS</div>
-                    <div class="min-w-0"><div class="px text-[9px] bc-tb" :class="lead === 'B' ? 'blink' : ''">2P</div><div class="text-[13px] font-semibold break-words mt-1" x-text="bNames"></div>
+                    <div class="min-w-0"><div class="px text-[9px] bc-tb" :class="lead === 'B' ? 'blink' : ''">2P</div><div class="text-[13px] font-semibold break-words mt-1" x-html="bLinks"></div>
                         <div class="px text-[34px] mt-2 bc-tb" x-text="String(d.wins_b).padStart(2, '0')"></div></div>
                 </div>
                 <p class="m-0 mt-3 text-center text-[15px] font-bold" style="color:#3CB043" x-text="verdict"></p>

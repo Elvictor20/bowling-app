@@ -32,7 +32,7 @@
         <template x-if="leader">
             <section class="panel relative h-[128px] flex items-center pl-3.5 gap-2.5">
                 <div class="flex-1 min-w-0">
-                    <div class="bangers text-[30px] leading-none break-words" x-text="'¡' + leader.full_name + ' manda!'"></div>
+                    <div class="bangers text-[30px] leading-none break-words">¡<a class="bc-plink" :href="'/players/' + leader.user_id" x-text="leader.username"></a> manda!</div>
                     <div class="text-[13px] font-semibold mt-1" x-text="metaFor(leader)"></div>
                 </div>
                 <div class="w-[124px] h-[124px] shrink-0 -mr-2 burst flex items-center justify-center" style="background:#E8261F;transform:rotate(8deg)">
@@ -45,15 +45,15 @@
                 <li class="flex items-center gap-3 py-2" :style="i ? 'border-top:2px dashed #bbb' : ''" :class="!entry.games_played && 'opacity-60'">
                     <span class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center bangers text-lg"  :style="`border:2.5px solid #111;${'background:' + (entry.rank === 2 ? '#E6E9EE' : entry.rank === 3 ? '#F0B27A' : '#fff')}`" x-text="entry.rank || '–'"></span>
                     <div class="flex-1 min-w-0">
-                        <div class="font-extrabold flex items-center gap-1.5"><span class="truncate" x-text="entry.full_name"></span>
-                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" :aria-label="'Permisos de ' + entry.full_name">⚙</button></div>
+                        <div class="font-extrabold flex items-center gap-1.5"><a class="bc-plink truncate" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" :aria-label="'Permisos de ' + entry.username">⚙</button></div>
                         <div class="text-xs truncate" style="color:#444" x-text="metaFor(entry)"></div>
                     </div>
                     <span class="bangers text-[26px]" x-text="valueEs(entry)"></span>
                 </li>
             </template>
         </ol>
-        <button x-show="myRole === 'OWNER' && leader && leader.user_id !== currentUserId" @click="memberMenu = leader" class="bc-chip" x-text="leader ? 'Permisos de ' + leader.full_name : ''"></button>
+        <button x-show="myRole === 'OWNER' && leader && leader.user_id !== currentUserId" @click="memberMenu = leader" class="bc-chip" x-text="leader ? 'Permisos de ' + leader.username : ''"></button>
         <p x-show="leaderboard.length && currentTop().note" class="text-xs text-center font-semibold" x-text="currentTop().note"></p>
     </div>
     <div x-show="activeTab === 'history'" x-cloak>{% include "partials/history_list.html" %}</div>

@@ -46,3 +46,8 @@
 .theme-comic .bc-nav { --nav-on: #FFE14D; --nav-off: #d8d8d8; }
 .theme-minimal .bc-nav { --nav-on: #0E0F14; --nav-off: #6C727F; }
 .theme-papel .bc-nav { --nav-on: #C8332B; --nav-off: #6A707C; }
+
+/* Nombres de usuario que llevan a su perfil */
+.bc-plink { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); cursor: pointer; }
+.bc-plink:not([class*="text-"]) { color: inherit; }
+.bc-plink:active { opacity: .7; }
