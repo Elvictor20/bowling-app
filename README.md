@@ -26,7 +26,6 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Puntuación**: `(puntos + 5 por semipleno + 10 por pleno) ÷ partidas jugadas`, para que quien juega menos partidas pero mejores no quede por detrás.
   - **Plenos** y **Semiplenos**: total conseguido en la sala.
   - **Victorias**: partidas ganadas (gana quien más puntos + 5 por semipleno + 10 por pleno hace en la partida; no cuentan las partidas de un solo jugador).
-  - **Hándicap**: media de puntos + hándicap, que es el 90 % de lo que a cada uno le falta para 200 de media según sus partidas anteriores. Premia superar tu propia media.
 - **Historial** de partidas, con el marcador frame a frame de las registradas en modo detallado.
 - **Estadísticas** de la sala, filtrables por periodo (todo, últimas 10, últimas 5, este mes):
   - **Resumen**: récord, rey del pleno, más en forma (las 3 últimas partidas frente a su media), más plenos y semiplenos en una partida, más partidas, mayor mejora de un mes a otro, peor partida y rachas (victorias seguidas y partidas por encima de la media).
@@ -35,6 +34,8 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Noches**: calendario de noches de bolos, ganador y clasificación de cada noche, e imagen para compartir el resumen (por ejemplo, en WhatsApp).
 - **Logros** al estilo Steam: 45 logros en 7 categorías (constancia, puntuación, plenos y semiplenos, tirada a tirada, competición, social y secretos). Los que cuentan algo tienen niveles bronce, plata y oro. Cada logro muestra cuándo se consiguió, el progreso hacia el siguiente nivel y qué porcentaje de jugadores lo tiene. Los secretos aparecen como «❓» hasta que alguien los consigue. Al conseguir uno aparece un aviso; si lo consigues en una partida que apunta otra persona, lo ves la próxima vez que entres. Se pueden ver los logros de los demás desde su ficha en Estadísticas.
 - **Motes**: en cada partida se puede otorgar un mote a un jugador, que queda guardado en su perfil.
+- **Notificaciones push** en el móvil (iPhone y Android) y en el ordenador: partida apuntada con tus puntos y tu puesto, logros, adelantamientos en el top, ganador de la noche, récord de la sala, motes, salas y permisos, y recordatorio del día de bolos. Cada uno elige en su perfil qué avisos recibe.
+- **Web instalable**: se puede añadir a la pantalla de inicio y se abre a pantalla completa, como una app.
 - **Perfil** con los totales del jugador y los motes que ha ido ganando.
 - **Cuentas de usuario**: registro, inicio de sesión con JWT, contraseñas cifradas con bcrypt y recuperación de contraseña por correo (enlace de un solo uso válido 20 minutos, como mucho uno por minuto). Al cambiar la contraseña se cierran las sesiones abiertas.
 
@@ -84,9 +85,26 @@ La aplicación se configura con variables de entorno. Con Docker Compose basta c
 | `SMTP_USER`, `SMTP_PASSWORD` | Credenciales SMTP. Opcionales si el servidor no pide autenticación. | Sin definir |
 | `EMAILS_FROM`, `EMAILS_FROM_NAME` | Dirección y nombre del remitente. | `SMTP_USER`, `Bowling Club App` |
 | `APP_TIMEZONE` | Zona horaria de la bolera, para los logros que dependen de la hora y para agrupar las noches. | `Europe/Madrid` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Claves de las notificaciones push (ver más abajo). Sin ellas, desactivadas. | Sin definir |
 | `EMAILS_CONSOLE` | `true` para imprimir los correos en la consola en vez de enviarlos (desarrollo). | Sin definir |
 
 Si el envío de correos no está configurado, la web lo dice al pedir un enlace de recuperación en vez de fingir que lo ha mandado. Para desarrollar en local, `EMAILS_CONSOLE=true` imprime los correos (y el enlace) en la consola del servidor. Si el servidor de correo está en la misma máquina que el contenedor de Docker, usa `SMTP_HOST=host.docker.internal`.
+
+## Notificaciones push
+
+Funcionan con **Web Push**, sin app nativa ni cuenta de desarrollador de Apple:
+
+- **Android** (Chrome, Firefox, Edge…) y ordenador: directamente desde el navegador.
+- **iPhone/iPad** (iOS 16.4 o posterior): hay que añadir la web a la pantalla de inicio (Compartir → *Añadir a pantalla de inicio*) y activarlas desde la app que aparece. El perfil lo explica paso a paso.
+
+Para activarlas en el servidor:
+
+1. La web tiene que ir por **HTTPS** (los navegadores no permiten notificaciones sin él).
+2. Genera las claves una sola vez: `docker compose run --rm web python -m app.push` (o `python -m app.push` en local).
+3. Copia las tres líneas que imprime (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT`, con tu correo) en el `.env` y reinicia. Guarda bien las claves: si cambian, cada móvil tiene que volver a activar las notificaciones.
+4. Cada usuario entra en su perfil → *Notificaciones* → *Activar* y puede mandarse una notificación de prueba.
+
+El ganador de la noche se anuncia cuando una sala lleva 90 minutos sin partidas nuevas, y el recordatorio sale el día de bolos de la sala (lo pone el propietario debajo del nombre de la sala) 2 horas antes de la quedada. Una tarea interna lo revisa cada 5 minutos.
 
 ## API
 
@@ -109,8 +127,13 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `GET` `POST` | `/api/rooms/{id}/members` | Listar / añadir miembros |
 | `PATCH` | `/api/rooms/{id}/members/{user_id}` | Cambiar el rol de un miembro |
 | `GET` `POST` | `/api/rooms/{id}/games` | Historial / registrar una partida |
-| `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins\|handicap` | Tops de la sala |
+| `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins` | Tops de la sala |
 | `GET` | `/api/rooms/{id}/stats` | Récords y evolución de puntuaciones |
+| `GET` `PUT` | `/api/rooms/{id}/reminder` | Día y hora de bolos de la sala (cambiarlo, solo el propietario) |
+| `GET` | `/api/push/config` | ¿Están activadas las notificaciones? Clave pública para suscribirse |
+| `POST` `DELETE` | `/api/push/subscriptions` | Activar / desactivar las notificaciones en un dispositivo |
+| `GET` `PUT` | `/api/push/settings` | Qué avisos recibe el usuario |
+| `POST` | `/api/push/test` | Enviarse una notificación de prueba |
 
 ## Tests
 

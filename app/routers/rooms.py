@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 import math
-from typing import List, Literal
-from .. import achievements, models, schemas, auth, database
+from typing import List, Literal, Optional
+from .. import achievements, models, notifications, schemas, auth, database
 from sqlalchemy import func, desc, asc
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
@@ -45,38 +45,8 @@ def count_wins(games) -> dict:
     return wins
 
 
-# Hándicap como en las ligas de bolos: 90 % de lo que te falta para 200 de media
-HANDICAP_BASE = 200
-HANDICAP_PCT = 0.9
-
-
-def handicap_for(average: float) -> int:
-    return int(math.floor(HANDICAP_PCT * max(0, HANDICAP_BASE - average) + 0.5))
-
-
-def compute_handicaps(games) -> dict:
-    """Para cada jugador: hándicap actual y media de (puntos + hándicap).
-
-    Cada partida usa el hándicap calculado con las partidas anteriores del jugador en la sala,
-    así que lo que cuenta es superar tu propia media. La primera partida va sin hándicap.
-    """
-    history, adjusted = {}, {}
-    for game in sorted(games, key=lambda g: (g.played_at, g.id)):
-        for sc in game.scores:
-            prev = history.setdefault(sc.user_id, [])
-            hcp = handicap_for(sum(prev) / len(prev)) if prev else 0
-            adjusted.setdefault(sc.user_id, []).append(sc.score + hcp)
-            prev.append(sc.score)
-    return {
-        uid: {"handicap": handicap_for(sum(pts) / len(pts)),
-              "handicap_average": round1(sum(adjusted[uid]) / len(adjusted[uid]))}
-        for uid, pts in history.items()
-    }
-
-
 # Tops de la sala: campo por el que se ordena cada uno
-LEADERBOARD_FIELDS = {"average": "average", "strikes": "total_strikes", "spares": "total_spares",
-                      "wins": "wins", "handicap": "handicap_average"}
+LEADERBOARD_FIELDS = {"average": "average", "strikes": "total_strikes", "spares": "total_spares", "wins": "wins"}
 
 @router.post("", response_model=schemas.RoomResponse)
 def create_room(room: schemas.RoomCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
@@ -109,7 +79,7 @@ def get_room(room_id: int, current_user: models.User = Depends(auth.get_current_
     return room
 
 @router.post("/{room_id}/members", response_model=schemas.RoomMemberResponse)
-def add_room_member(room_id: int, member_data: schemas.RoomMemberCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+def add_room_member(room_id: int, member_data: schemas.RoomMemberCreate, background_tasks: BackgroundTasks, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     # Check if current user is owner
     membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
     if not membership or membership.role != models.RoleEnum.OWNER:
@@ -127,6 +97,7 @@ def add_room_member(room_id: int, member_data: schemas.RoomMemberCreate, current
     db.add(new_member)
     db.commit()
     db.refresh(new_member)
+    notifications.member_added(db, membership.room, user_to_add, current_user, background_tasks)
     return new_member
 
 @router.get("/{room_id}/members", response_model=List[schemas.RoomMemberResponse])
@@ -138,7 +109,7 @@ def get_room_members(room_id: int, current_user: models.User = Depends(auth.get_
     return members
 
 @router.patch("/{room_id}/members/{user_id}", response_model=schemas.RoomMemberResponse)
-def update_room_member(room_id: int, user_id: int, member_data: schemas.RoomMemberUpdate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+def update_room_member(room_id: int, user_id: int, member_data: schemas.RoomMemberUpdate, background_tasks: BackgroundTasks, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
     if not membership or membership.role != models.RoleEnum.OWNER:
         raise HTTPException(status_code=403, detail="Not authorized to modify members")
@@ -147,13 +118,16 @@ def update_room_member(room_id: int, user_id: int, member_data: schemas.RoomMemb
     if not target_member:
         raise HTTPException(status_code=404, detail="Member not found")
         
+    changed = target_member.role != member_data.role
     target_member.role = member_data.role
     db.commit()
     db.refresh(target_member)
+    if changed and user_id != current_user.id:
+        notifications.role_changed(db, membership.room, target_member.user, member_data.role.value, current_user, background_tasks)
     return target_member
 
 @router.get("/{room_id}/leaderboard", response_model=List[schemas.LeaderboardEntry])
-def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares", "wins", "handicap"] = "average", current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares", "wins"] = "average", current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     # Check access
     membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
     if not membership:
@@ -172,7 +146,6 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
     stats_map = {r.user_id: r for r in results}
     room_games = db.query(models.Game).filter(models.Game.room_id == room_id).all()
     wins = count_wins(room_games)
-    handicaps = compute_handicaps(room_games)
 
     # Todos los miembros, también los que aún no han jugado
     members = db.query(models.User).join(models.RoomMember).filter(models.RoomMember.room_id == room_id).all()
@@ -193,8 +166,6 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
             "total_strikes": strikes,
             "total_spares": spares,
             "wins": wins.get(member.id, 0),
-            "handicap": handicaps.get(member.id, {}).get("handicap", 0),
-            "handicap_average": handicaps.get(member.id, {}).get("handicap_average", 0.0),
             "rank": None,
         })
 
@@ -210,7 +181,7 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
     return leaderboard
 
 @router.post("/{room_id}/games", response_model=schemas.GameResponse)
-def add_game(room_id: int, game_data: schemas.GameCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+def add_game(room_id: int, game_data: schemas.GameCreate, background_tasks: BackgroundTasks, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
     if not membership:
         raise HTTPException(status_code=404, detail="Room not found")
@@ -244,6 +215,9 @@ def add_game(room_id: int, game_data: schemas.GameCreate, current_user: models.U
     new = []
     for uid in sorted(users):
         new += [achievements.notice(r, users[uid]) for r in achievements.sync_achievements(uid, db, notified=(uid == current_user.id))]
+    notifications.game_saved(db, new_game, current_user, new,
+                             nicknames=[(sc.user_id, sc.nickname) for sc in game_data.scores if sc.nickname],
+                             background_tasks=background_tasks)
     response = schemas.GameResponse.model_validate(new_game, from_attributes=True)
     response.new_achievements = [schemas.AchievementNotice(**n) for n in new]
     return response
@@ -353,3 +327,25 @@ def get_room_stats(room_id: int, current_user: models.User = Depends(auth.get_cu
         )
     )
 
+
+
+@router.get("/{room_id}/reminder", response_model=schemas.ReminderSettings)
+def get_reminder(room_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    if not db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first():
+        raise HTTPException(status_code=403, detail="Not authorized")
+    rs = db.get(models.RoomSettings, room_id)
+    return {"weekday": rs.weekday if rs else None, "time": rs.time if rs else None}
+
+
+@router.put("/{room_id}/reminder", response_model=schemas.ReminderSettings)
+def put_reminder(room_id: int, data: schemas.ReminderSettings, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Día y hora fijos de bolos (solo el propietario). Sin día o sin hora, no hay recordatorio."""
+    membership = db.query(models.RoomMember).filter(models.RoomMember.room_id == room_id, models.RoomMember.user_id == current_user.id).first()
+    if not membership or membership.role != models.RoleEnum.OWNER:
+        raise HTTPException(status_code=403, detail="Solo el propietario puede cambiar el recordatorio")
+    rs = db.get(models.RoomSettings, room_id) or models.RoomSettings(room_id=room_id)
+    rs.weekday, rs.time = (data.weekday, data.time) if data.weekday is not None and data.time else (None, None)
+    rs.last_reminder_date = None
+    db.add(rs)
+    db.commit()
+    return {"weekday": rs.weekday, "time": rs.time}

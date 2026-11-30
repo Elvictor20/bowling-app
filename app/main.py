@@ -1,12 +1,15 @@
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 import os
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from .database import engine, Base, SessionLocal
-from .routers import auth, users, rooms
+from .routers import auth, users, rooms, push as push_router
 from .achievements import backfill_achievements
+from .notifications import run_scheduled
 
 Base.metadata.create_all(bind=engine)
 
@@ -19,7 +22,27 @@ async def lifespan(app):
         backfill_achievements(db)
     finally:
         db.close()
+    task = asyncio.create_task(scheduled_loop())
     yield
+    task.cancel()
+
+
+def _run_scheduled_once():
+    db = SessionLocal()
+    try:
+        run_scheduled(db)
+    finally:
+        db.close()
+
+
+async def scheduled_loop():
+    """Cada 5 minutos: ganador de las noches que han acabado y recordatorios del día de bolos."""
+    while True:
+        try:
+            await asyncio.to_thread(_run_scheduled_once)
+        except Exception:
+            logging.getLogger(__name__).exception("Error en la tarea programada")
+        await asyncio.sleep(300)
 
 
 app = FastAPI(title="Bowling Manager API", lifespan=lifespan)
@@ -32,6 +55,17 @@ templates = Jinja2Templates(directory=os.path.join(current_dir, "templates"))
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(rooms.router)
+app.include_router(push_router.router)
+
+# Web instalable: el service worker tiene que servirse desde la raíz para controlar toda la web
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker():
+    return FileResponse(os.path.join(current_dir, "static", "sw.js"), media_type="application/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+async def manifest():
+    return FileResponse(os.path.join(current_dir, "static", "manifest.webmanifest"), media_type="application/manifest+json")
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
