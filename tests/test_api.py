@@ -800,3 +800,91 @@ def test_resubscribe_keeps_the_owner(pushes):
     assert res.status_code == 200
     client.post("/api/push/test", headers=h)
     assert _to(pushes, "nueva") and not _to(pushes, "vieja")
+
+
+# ---------- próxima partida ----------
+def _future(days=2, hour=20, minute=30):
+    """Fecha futura en hora de Madrid, con zona, como la manda el móvil."""
+    base = _dt.now(_Zone("Europe/Madrid")) + _td(days=days)
+    return base.replace(hour=hour, minute=minute, second=0, microsecond=0)
+
+
+def test_when_text_in_spanish():
+    now = _dt(2026, 12, 3, 12, 0)                                  # jueves
+    at = lambda d, h, m: _dt(2026, 12, d, h, m, tzinfo=_Zone("Europe/Madrid")).astimezone(_tz.utc).replace(tzinfo=None)
+    assert notif_mod.when_text(at(3, 20, 30), now) == "hoy a las 20:30"
+    assert notif_mod.when_text(at(4, 21, 0), now) == "mañana a las 21:00"
+    assert notif_mod.when_text(at(5, 18, 15), now) == "el sábado a las 18:15"
+    assert notif_mod.when_text(at(12, 20, 0), now) == "el sábado 12 de diciembre a las 20:00"
+
+
+def test_editors_schedule_the_next_game_and_the_room_is_notified(pushes):
+    room_id, ha = _setup_room_with_three_players()                 # A propietario, B y C
+    hb, hc = _login("b@test.com"), _login("c@test.com")
+    _subscribe(ha, "a"); _subscribe(hb, "b"); _subscribe(hc, "c")
+    client.patch(f"/api/rooms/{room_id}/members/2", json={"role": "EDITOR"}, headers=ha)
+    client.patch(f"/api/rooms/{room_id}/members/3", json={"role": "VIEWER"}, headers=ha)
+    pushes.clear()
+    assert client.get(f"/api/rooms/{room_id}/next-game", headers=hc).json() is None
+    when = _future()
+    body = {"starts_at": when.isoformat(), "place": "  Bowling Center  ", "note": "Reservad pista"}
+    assert client.put(f"/api/rooms/{room_id}/next-game", headers=hc, json=body).status_code == 403   # lector
+    res = client.put(f"/api/rooms/{room_id}/next-game", headers=hb, json=body)
+    assert res.status_code == 200, res.text
+    data = res.json()
+    assert data["place"] == "Bowling Center" and data["created_by"] == "B"
+    assert data["starts_at"] == when.astimezone(_tz.utc).strftime("%Y-%m-%dT%H:%M:00Z")
+    assert client.get(f"/api/rooms/{room_id}/next-game", headers=hc).json()["note"] == "Reservad pista"
+    # Avisa a todos menos a quien la fija
+    assert _to(pushes, "b") == []
+    for name in ("a", "c"):
+        (p,) = _to(pushes, name)
+        assert p["type"] == "schedule" and p["title"].startswith("📅 Bolos ") and p["title"].endswith("a las 20:30")
+        assert p["body"] == "B ha fijado la próxima partida de Media · Bowling Center." and p["url"] == f"/rooms/{room_id}"
+
+
+def test_changing_the_time_notifies_but_editing_the_note_does_not(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    hb = _login("b@test.com")
+    _subscribe(hb, "b")
+    client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": _future().isoformat()})
+    client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": _future().isoformat(), "note": "Llevad calcetines"})
+    client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": _future(hour=21, minute=0).isoformat(), "note": "Llevad calcetines"})
+    titles = [p["title"] for p in _to(pushes, "b")]
+    assert len(titles) == 2 and titles[0].startswith("📅") and titles[1].startswith("🔁 Cambio: bolos ") and titles[1].endswith("21:00")
+    assert client.request("DELETE", f"/api/rooms/{room_id}/next-game", headers=ha).status_code == 204
+    assert _to(pushes, "b")[-1]["title"].startswith("❌ Cancelada la partida de ")
+    assert client.get(f"/api/rooms/{room_id}/next-game", headers=hb).json() is None
+    assert client.request("DELETE", f"/api/rooms/{room_id}/next-game", headers=ha).status_code == 404
+
+
+def test_next_game_must_be_in_the_future():
+    room_id, ha = _setup_room_with_two_players()
+    past = (_dt.now(_tz.utc) - _td(minutes=5)).isoformat()
+    assert client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": past}).status_code == 422
+    far = (_dt.now(_tz.utc) + _td(days=400)).isoformat()
+    assert client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": far}).status_code == 422
+    assert client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": _future().isoformat(), "place": "x" * 81}).status_code == 422
+    _register("ajeno")
+    assert client.get(f"/api/rooms/{room_id}/next-game", headers=_login("ajeno@test.com")).status_code == 403
+
+
+def test_scheduled_game_reminder_replaces_the_weekly_one(pushes):
+    room_id, ha = _setup_room_with_two_players()
+    hb = _login("b@test.com")
+    _subscribe(hb, "b")
+    when = _future(days=3, hour=19, minute=0)
+    client.put(f"/api/rooms/{room_id}/reminder", headers=ha, json={"weekday": when.weekday(), "time": "20:00"})
+    client.put(f"/api/rooms/{room_id}/next-game", headers=ha, json={"starts_at": when.isoformat(), "place": "Bolera"})
+    pushes.clear()
+    start = when.astimezone(_tz.utc).replace(tzinfo=None)
+    db = TestingSessionLocal()
+    try:
+        assert notif_mod.send_game_reminders(db, start - _td(hours=3)) == 0     # demasiado pronto
+        assert notif_mod.send_game_reminders(db, start - _td(minutes=110)) == 1
+        assert notif_mod.send_game_reminders(db, start - _td(minutes=60)) == 0  # solo una vez
+        # El recordatorio semanal de ese mismo día (20:00) ya no sale: lo ha sustituido el de la partida
+        assert notif_mod.send_reminders(db, start + _td(minutes=10)) == 0
+    finally:
+        db.close()
+    assert [p["body"] for p in _to(pushes, "b")] == ["Media · a las 19:00 en Bolera. ¡Nos vemos en la bolera!"]

@@ -242,3 +242,22 @@ class TokenData(BaseModel):
 class ReminderSettings(BaseModel):
     weekday: Optional[int] = Field(default=None, ge=0, le=6)   # 0 = lunes … 6 = domingo
     time: Optional[str] = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+class ScheduledGameIn(BaseModel):
+    starts_at: datetime        # con zona horaria (la del móvil); sin zona se entiende hora de la bolera
+    place: Optional[str] = Field(default=None, max_length=80)
+    note: Optional[str] = Field(default=None, max_length=200)
+
+    @field_validator("place", "note")
+    @classmethod
+    def strip_text(cls, v):
+        v = (v or "").strip()
+        return v or None
+
+class ScheduledGameOut(BaseModel):
+    starts_at: UTCDateTime
+    place: Optional[str] = None
+    note: Optional[str] = None
+    created_by: Optional[str] = None     # nombre de quien la fijó
+    updated_at: UTCDateTime

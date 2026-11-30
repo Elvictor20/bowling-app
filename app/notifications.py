@@ -15,6 +15,24 @@ logger = logging.getLogger(__name__)
 SESSION_GAP = dt.timedelta(minutes=90)   # sin partidas nuevas en 90 minutos, la noche se da por acabada
 REMINDER_BEFORE = dt.timedelta(hours=2)  # el recordatorio sale 2 horas antes de la quedada
 WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+          "noviembre", "diciembre"]
+
+
+def when_text(starts_at: dt.datetime, now: dt.datetime = None) -> str:
+    """«hoy a las 20:30», «mañana a las 20:30», «el sábado a las 20:30» o «el sábado 12 de diciembre a las 20:30»."""
+    local, today = to_local(starts_at), to_local(now or dt.datetime.utcnow()).date()
+    days = (local.date() - today).days
+    hour = local.strftime("%H:%M")
+    if days == 0:
+        day = "hoy"
+    elif days == 1:
+        day = "mañana"
+    elif 1 < days < 7:
+        day = f"el {WEEKDAYS[local.weekday()]}"
+    else:
+        day = f"el {WEEKDAYS[local.weekday()]} {local.day} de {MONTHS[local.month - 1]}"
+    return f"{day} a las {hour}"
 
 
 def _names(names: list) -> str:
@@ -130,6 +148,24 @@ def role_changed(db, room, user, role, by, background_tasks=None):
                   background_tasks)
 
 
+def scheduled_game_set(db, room, game, by, change: str, background_tasks=None):
+    """Aviso a la sala (menos a quien la fija) de que hay partida, de que cambia o de que se cancela.
+
+    change: «new», «moved» (cambia el día, la hora o el sitio) o «canceled».
+    """
+    when = when_text(game.starts_at)
+    place = f" · {game.place}" if game.place else ""
+    if change == "canceled":
+        title, body = f"❌ Cancelada la partida de {when}", f"{by.full_name} ha cancelado la partida de {room.name}."
+    elif change == "moved":
+        title, body = f"🔁 Cambio: bolos {when}", f"{by.full_name} ha cambiado la partida de {room.name}{place}."
+    else:
+        title, body = f"📅 Bolos {when}", f"{by.full_name} ha fijado la próxima partida de {room.name}{place}."
+    members = [m.user_id for m in db.query(models.RoomMember).filter(models.RoomMember.room_id == room.id)]
+    return notify(db, [{"user_id": uid, "type": "schedule", "url": f"/rooms/{room.id}", "tag": f"schedule-{room.id}",
+                        "title": title, "body": body} for uid in members if uid != by.id], background_tasks)
+
+
 # ---------- tareas programadas ----------
 def announce_nights(db: Session, now: dt.datetime) -> int:
     """Anuncia el ganador de cada noche cuando lleva 90 minutos sin partidas nuevas."""
@@ -191,6 +227,9 @@ def send_reminders(db: Session, now: dt.datetime) -> int:
         if not (meet - REMINDER_BEFORE <= local < meet):
             continue
         rs.last_reminder_date = local.date()
+        planned = db.get(models.ScheduledGame, rs.room_id)
+        if planned and to_local(planned.starts_at).date() == local.date():
+            continue        # ese día ya hay partida fijada: el recordatorio lo manda ella, con su hora
         room = db.get(models.Room, rs.room_id)
         members = [m.user_id for m in db.query(models.RoomMember).filter(models.RoomMember.room_id == room.id)]
         notify(db, [{"user_id": uid, "type": "reminder", "url": f"/rooms/{room.id}", "tag": f"reminder-{room.id}",
@@ -201,10 +240,31 @@ def send_reminders(db: Session, now: dt.datetime) -> int:
     return sent
 
 
+def send_game_reminders(db: Session, now: dt.datetime) -> int:
+    """2 horas antes de cada partida fijada (si el servidor estaba apagado, hasta la hora de empezar)."""
+    sent = 0
+    due = db.query(models.ScheduledGame).filter(models.ScheduledGame.reminder_sent.is_(False),
+                                                models.ScheduledGame.starts_at > now,
+                                                models.ScheduledGame.starts_at <= now + REMINDER_BEFORE)
+    for game in due:
+        game.reminder_sent = True
+        room = db.get(models.Room, game.room_id)
+        members = [m.user_id for m in db.query(models.RoomMember).filter(models.RoomMember.room_id == room.id)]
+        hour = to_local(game.starts_at).strftime("%H:%M")
+        place = f" en {game.place}" if game.place else ""
+        notify(db, [{"user_id": uid, "type": "reminder", "url": f"/rooms/{room.id}", "tag": f"reminder-{room.id}",
+                     "title": "⏰ Hoy toca bolos", "body": f"{room.name} · a las {hour}{place}. ¡Nos vemos en la bolera!"}
+                    for uid in members])
+        sent += 1
+    db.commit()
+    return sent
+
+
 def run_scheduled(db: Session, now: dt.datetime = None):
     now = now or dt.datetime.utcnow()
     try:
         announce_nights(db, now)
+        send_game_reminders(db, now)
         send_reminders(db, now)
     except Exception:
         logger.exception("Error en las tareas programadas de avisos")

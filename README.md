@@ -33,8 +33,9 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
   - **Jugadores**: ficha de cada jugador (media, mejor y peor partida, regularidad, tendencia, victorias, distribución de puntuaciones), cara a cara entre dos jugadores, y plenos y semiplenos por partida.
   - **Noches**: calendario de noches de bolos, ganador y clasificación de cada noche, e imagen para compartir el resumen (por ejemplo, en WhatsApp).
 - **Logros** al estilo Steam: 45 logros en 7 categorías (constancia, puntuación, plenos y semiplenos, tirada a tirada, competición, social y secretos). Los que cuentan algo tienen niveles bronce, plata y oro. Cada logro muestra cuándo se consiguió, el progreso hacia el siguiente nivel y qué porcentaje de jugadores lo tiene. Los secretos aparecen como «❓» hasta que alguien los consigue. Al conseguir uno aparece un aviso; si lo consigues en una partida que apunta otra persona, lo ves la próxima vez que entres. Se pueden ver los logros de los demás desde su ficha en Estadísticas.
+- **Próxima partida**: el propietario o un editor fija el día, la hora y, si quiere, el sitio y una nota. Toda la sala recibe una notificación (también si se cambia la hora o se cancela) y otra 2 horas antes. La partida aparece arriba en la sala con una cuenta atrás y un botón para mandarla al grupo de WhatsApp.
 - **Motes**: en cada partida se puede otorgar un mote a un jugador, que queda guardado en su perfil.
-- **Notificaciones push** en el móvil (iPhone y Android) y en el ordenador: partida apuntada con tus puntos y tu puesto, logros, adelantamientos en el top, ganador de la noche, récord de la sala, motes, salas y permisos, y recordatorio del día de bolos. Cada uno elige en su perfil qué avisos recibe.
+- **Notificaciones push** en el móvil (iPhone y Android) y en el ordenador: partida apuntada con tus puntos y tu puesto, logros, adelantamientos en el top, ganador de la noche, récord de la sala, motes, salas y permisos, próxima partida fijada, cambiada o cancelada, y recordatorio del día de bolos. Cada uno elige en su perfil qué avisos recibe.
 - **Web instalable**: se puede añadir a la pantalla de inicio y se abre a pantalla completa, como una app.
 - **Perfil** con los totales del jugador y los motes que ha ido ganando.
 - **Cuentas de usuario**: registro, inicio de sesión con JWT, contraseñas cifradas con bcrypt y recuperación de contraseña por correo (enlace de un solo uso válido 20 minutos, como mucho uno por minuto). Al cambiar la contraseña se cierran las sesiones abiertas.
@@ -104,7 +105,7 @@ Para activarlas en el servidor:
 3. Copia las tres líneas que imprime (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT`, con tu correo) en el `.env` y reinicia. Guarda bien las claves: si cambian, cada móvil tiene que volver a activar las notificaciones.
 4. Cada usuario entra en su perfil → *Notificaciones* → *Activar* y puede mandarse una notificación de prueba.
 
-El ganador de la noche se anuncia cuando una sala lleva 90 minutos sin partidas nuevas, y el recordatorio sale el día de bolos de la sala (lo pone el propietario debajo del nombre de la sala) 2 horas antes de la quedada. Una tarea interna lo revisa cada 5 minutos.
+El ganador de la noche se anuncia cuando una sala lleva 90 minutos sin partidas nuevas, y el recordatorio sale el día de bolos de la sala (lo pone el propietario debajo del nombre de la sala) 2 horas antes de la quedada. Si ese día hay una partida fijada, el recordatorio usa su hora y su sitio y no se manda dos veces. Una tarea interna lo revisa cada 5 minutos.
 
 ## API
 
@@ -129,6 +130,7 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `GET` `POST` | `/api/rooms/{id}/games` | Historial / registrar una partida |
 | `GET` | `/api/rooms/{id}/leaderboard?by=average\|strikes\|spares\|wins` | Tops de la sala |
 | `GET` | `/api/rooms/{id}/stats` | Récords y evolución de puntuaciones |
+| `GET` `PUT` `DELETE` | `/api/rooms/{id}/next-game` | Próxima partida (fijarla, cambiarla o cancelarla: propietario y editores) |
 | `GET` `PUT` | `/api/rooms/{id}/reminder` | Día y hora de bolos de la sala (cambiarlo, solo el propietario) |
 | `GET` | `/api/push/config` | ¿Están activadas las notificaciones? Clave pública para suscribirse |
 | `POST` `DELETE` | `/api/push/subscriptions` | Activar / desactivar las notificaciones en un dispositivo |
