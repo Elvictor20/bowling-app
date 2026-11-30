@@ -69,6 +69,7 @@ function roomStats() {
     selectedNight: null,
     share: { open: false, url: '', file: null, canShare: false, title: '' },
     redrawQueued: false,
+    achByUser: {},
 
     initStats() {
       // Varios cambios seguidos (p. ej. «Solo yo» + «Tendencia») se pintan una sola vez
@@ -80,6 +81,8 @@ function roomStats() {
       ['activeTab', 'statsTab', 'period', 'hidden', 'soloYo', 'mode', 'cardUser', 'games', 'members']
         .forEach(k => this.$watch(k, redraw));
       this.$watch('period', () => { this.selectedGame = null; this.calMonth = null; });
+      const loadAch = () => { if (this.activeTab === 'stats' && this.statsTab === 'jugadores') this.loadAchievements(this.cardUserId()); };
+      ['activeTab', 'statsTab', 'cardUser', 'members'].forEach(k => this.$watch(k, loadAch));
     },
 
     // ---------- datos ----------
@@ -116,6 +119,21 @@ function roomStats() {
       const a = this.h2hA && ids.includes(+this.h2hA) ? +this.h2hA : (ids.includes(this.currentUserId) ? this.currentUserId : ids[0]);
       const b = this.h2hB && ids.includes(+this.h2hB) ? +this.h2hB : ids.find(id => id !== a);
       return [a, b];
+    },
+    // Logros del jugador de la ficha (se piden una vez por jugador)
+    async loadAchievements(uid) {
+      if (!uid || this.achByUser[uid]) return;
+      this.achByUser = { ...this.achByUser, [uid]: { loading: true } };
+      try {
+        const res = await fetch(`/api/users/${uid}/achievements`, { headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
+        this.achByUser = { ...this.achByUser, [uid]: res.ok ? await res.json() : { error: true } };
+      } catch (e) {
+        this.achByUser = { ...this.achByUser, [uid]: { error: true } };
+      }
+    },
+    cardAchievements() { return this.achByUser[this.cardUserId()] || null; },
+    recentAchievements(page) {
+      return page && page.achievements ? page.achievements.filter(a => a.unlocked).sort((x, y) => (x.unlocked_at < y.unlocked_at ? 1 : -1)).slice(0, 6) : [];
     },
     nameOf(uid) { const m = (this.members || []).find(x => x.user_id === uid); return m ? m.user.full_name : ''; },
     isVisible(uid) {

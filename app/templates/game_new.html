@@ -364,6 +364,11 @@ function gameForm(roomId) {
                 });
                 
                 if (res.ok) {
+                    // Los logros conseguidos se enseñan al volver a la sala
+                    const saved = await res.json();
+                    const unlocked = saved.new_achievements || [];
+                    window.__pendingAchToasts = unlocked;
+                    try { sessionStorage.setItem('pendingAchToasts', JSON.stringify(unlocked)); } catch (e) { /* sin sessionStorage */ }
                     window.location.href = `/rooms/${this.roomId}`;
                 } else {
                     const data = await res.json();

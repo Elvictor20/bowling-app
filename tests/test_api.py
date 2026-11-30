@@ -511,22 +511,149 @@ def test_handicap_top_rewards_beating_your_own_average():
     assert [e["user_id"] for e in client.get(f"/api/rooms/{room_id}/leaderboard?by=handicap", headers=headers).json()] == [1, 2]
 
 
-def test_achievements_unlock_with_dates_and_progress():
+
+
+
+# ---------------- Logros ----------------
+from datetime import datetime as _dt, timezone as _tz
+from zoneinfo import ZoneInfo as _Zone
+from app import achievements as ach_engine
+
+STRIKE_FRAMES = [{"roll1": "X", "roll2": "", "roll3": ""}] * 3 + [{"roll1": "9", "roll2": "/", "roll3": ""}] * 6 + [{"roll1": "8", "roll2": "/", "roll3": "7"}]
+
+
+def _play_at(room_id, headers, scores, local):
+    """Guarda una partida y le pone una hora local concreta (la base de datos guarda UTC)."""
+    res = client.post(f"/api/rooms/{room_id}/games", json={"scores": scores}, headers=headers)
+    assert res.status_code == 200, res.text
+    utc = local.replace(tzinfo=_Zone("Europe/Madrid")).astimezone(_tz.utc).replace(tzinfo=None)
+    db = TestingSessionLocal()
+    try:
+        db.query(models.Game).filter(models.Game.id == res.json()["id"]).update({"played_at": utc})
+        db.query(models.UserAchievement).delete()   # se recalculan con la hora buena
+        db.commit()
+        for uid in {sc["user_id"] for sc in scores}:
+            ach_engine.sync_achievements(uid, db, notified=True)
+    finally:
+        db.close()
+    return res.json()
+
+
+def _ach(headers, user_id=None):
+    url = "/api/users/me/achievements" if user_id is None else f"/api/users/{user_id}/achievements"
+    res = client.get(url, headers=headers)
+    assert res.status_code == 200, res.text
+    return {a["id"]: a for a in res.json()["achievements"]}
+
+
+def test_achievements_levels_progress_and_details():
     room_id, headers = _setup_room_with_two_players()
-    frames = [{"roll1": "X", "roll2": "", "roll3": ""}] * 3 + [{"roll1": "9", "roll2": "/", "roll3": ""}] * 6 + [{"roll1": "8", "roll2": "/", "roll3": "7"}]
-    _play(room_id, headers, [{"user_id": 1, "score": 205, "strikes": 3, "spares": 7, "frames_data": frames},
+    _play(room_id, headers, [{"user_id": 1, "score": 205, "strikes": 3, "spares": 7, "frames_data": STRIKE_FRAMES},
                              {"user_id": 2, "score": 120, "strikes": 1, "spares": 2}])
-    ach = {a["id"]: a for a in client.get("/api/users/me/achievements", headers=headers).json()}
-    for aid in ("first_game", "score_150", "score_200", "spares_5", "turkey", "clean", "win_1"):
-        assert ach[aid]["unlocked"] and ach[aid]["unlocked_at"], aid
-    for aid in ("score_250", "perfect", "strikes_5", "games_10", "win_10"):
-        assert not ach[aid]["unlocked"], aid
-    assert ach["games_10"]["progress"] == 1 and ach["games_10"]["goal"] == 10
-    assert ach["strikes_5"]["progress"] == 3
+    page = client.get("/api/users/me/achievements", headers=headers).json()
+    assert page["user"]["username"] == "a" and page["total"] == len(ach_engine.ACHIEVEMENTS)
+    a = {x["id"]: x for x in page["achievements"]}
+    assert a["first_game"]["unlocked"] and a["first_game"]["unlocked_at"].endswith("Z")
+    assert a["aim"]["level"] == 2 and a["aim"]["level_name"] == "Club de los 200" and a["aim"]["goal"] == 250
+    assert a["strike_chain"]["level_name"] == "Turkey" and a["clean_game"]["unlocked"] and a["strong_start"]["unlocked"]
+    assert a["winner"]["level"] == 1 and a["sweeper"]["unlocked"]
+    assert not a["regular"]["unlocked"] and a["regular"]["progress"] == 1 and a["regular"]["goal"] == 10
+    assert [t["goal"] for t in a["regular"]["tiers"]] == [10, 50, 100]
+    assert a["first_game"]["rarity"] == 100.0           # los 2 jugadores la tienen
+    assert a["perfect"]["rarity"] == 0.0
+
+
+def test_frame_detail_metrics():
+    m = ach_engine.frame_detail_metrics([{"roll1": "-", "roll2": "/", "roll3": ""}] + [{"roll1": "X", "roll2": "", "roll3": ""}] * 8
+                                        + [{"roll1": "X", "roll2": "X", "roll3": "X"}])
+    assert m["heroic"] == 1 and m["gutter"] == 1 and m["no_gutter"] == 0
+    assert m["golden_finish"] == 1 and m["strike_run"] == 11 and m["clean"] == 1 and m["strong_start"] == 0
+
+
+def test_time_based_achievements_use_local_time():
+    room_id, headers = _setup_room_with_two_players()
+    _play_at(room_id, headers, [{"user_id": 1, "score": 120}], _dt(2026, 11, 13, 23, 30))   # viernes 13, 23:30
+    _play_at(room_id, headers, [{"user_id": 1, "score": 120}], _dt(2026, 11, 20, 16, 30))   # 16:30
+    a = _ach(headers)
+    assert a["night_owl"]["unlocked"] and a["friday_13"]["unlocked"] and a["early_bird"]["unlocked"]
+
+
+def test_marathon_counts_games_after_midnight_in_the_same_night():
+    room_id, headers = _setup_room_with_two_players()
+    for h, m in [(20, 0), (21, 0), (22, 0), (23, 0)]:
+        _play_at(room_id, headers, [{"user_id": 1, "score": 120}], _dt(2026, 11, 6, h, m))
+    assert not _ach(headers)["marathon"]["unlocked"]
+    _play_at(room_id, headers, [{"user_id": 1, "score": 120}], _dt(2026, 11, 7, 0, 30))
+    a = _ach(headers)
+    assert a["marathon"]["unlocked"] and a["night_owl"]["unlocked"]
+
+
+def test_secret_achievements_hidden_until_someone_gets_them():
+    room_id, headers = _setup_room_with_two_players()
+    headers_b = _login("b@test.com")
+    assert _ach(headers_b)["epic_flop"]["hidden"] and _ach(headers_b)["epic_flop"]["title"] == "Logro oculto"
+    _play(room_id, headers, [{"user_id": 1, "score": 40}, {"user_id": 2, "score": 150}])
+    b = _ach(headers_b)["epic_flop"]
+    assert not b["hidden"] and not b["unlocked"] and b["title"] == "Torta épica" and b["rarity"] == 50.0
+
+
+def test_new_achievements_are_announced_once():
+    room_id, headers = _setup_room_with_two_players()
+    res = client.post(f"/api/rooms/{room_id}/games", headers=headers, json={"scores": [
+        {"user_id": 1, "score": 210, "strikes": 5, "spares": 3}, {"user_id": 2, "score": 110, "strikes": 0, "spares": 2}]})
+    new = res.json()["new_achievements"]
+    assert {(n["user_id"], n["id"]) for n in new} >= {(1, "first_game"), (1, "winner"), (1, "strike_rain"), (2, "first_game"), (2, "club_100")}
+    # Con 210 puntos se ganan a la vez el bronce y la plata de «Puntería»
+    assert {(n["level"], n["title"]) for n in new if n["id"] == "aim"} == {(1, "Buena tarde"), (2, "Club de los 200")}
+    # Quien guarda la partida ya los ha visto; el otro jugador los ve la próxima vez, una sola vez
+    assert client.get("/api/users/me/achievements/unseen", headers=headers).json() == []
+    headers_b = _login("b@test.com")
+    unseen = client.get("/api/users/me/achievements/unseen", headers=headers_b).json()
+    assert {n["id"] for n in unseen} == {"first_game", "club_100"}
+    assert client.get("/api/users/me/achievements/unseen", headers=headers_b).json() == []
+
+
+def test_competition_achievements():
+    room_id, headers = _setup_room_with_three_players()
+    p = lambda *sc: _play(room_id, headers, [{"user_id": u, "score": s} for u, s in sc])
+    p((1, 100), (2, 160), (3, 150))      # B lidera; A último
+    p((1, 200), (2, 150), (3, 140))      # A gana por 50 tras quedar último y con el líder jugando
+    p((1, 130), (2, 128))                # A gana por 2
+    p((1, 130), (3, 120))                # A ya ha ganado a B y a C
+    a = _ach(headers)
+    for aid in ("blowout", "comeback", "giant_killer", "photo_finish", "beat_them_all"):
+        assert a[aid]["unlocked"], aid
+    assert a["win_streak"]["progress"] == 3 and a["win_streak"]["level_name"] == "Imparable"
+
+
+def test_others_achievements_need_a_shared_room():
+    room_id, headers = _setup_room_with_two_players()
+    assert client.get("/api/users/2/achievements", headers=headers).json()["user"]["full_name"] == "B"
+    _register("extrano")
+    assert client.get("/api/users/3/achievements", headers=headers).status_code == 404
+
+
+def test_backfill_saves_existing_achievements_silently():
+    room_id, headers = _setup_room_with_two_players()
+    _play(room_id, headers, [{"user_id": 1, "score": 150}, {"user_id": 2, "score": 120}])
+    db = TestingSessionLocal()
+    try:
+        db.query(models.UserAchievement).delete(); db.commit()
+        assert ach_engine.backfill_achievements(db) == 2
+        assert db.query(models.UserAchievement).count() > 0
+        assert ach_engine.backfill_achievements(db) == 0         # solo la primera vez
+    finally:
+        db.close()
+    assert client.get("/api/users/me/achievements/unseen", headers=_login("b@test.com")).json() == []
+
+
+def test_dates_are_sent_in_utc():
+    room_id, headers = _setup_room_with_two_players()
+    _play(room_id, headers, [{"user_id": 1, "score": 150}])
+    assert client.get(f"/api/rooms/{room_id}/games", headers=headers).json()[0]["played_at"].endswith("Z")
 
 
 def test_solo_games_do_not_count_as_wins_for_achievements():
     room_id, headers = _setup_room_with_two_players()
     _play(room_id, headers, [{"user_id": 1, "score": 150}])
-    ach = {a["id"]: a for a in client.get("/api/users/me/achievements", headers=headers).json()}
-    assert not ach["win_1"]["unlocked"]
+    assert not _ach(headers)["winner"]["unlocked"]
