@@ -1,0 +1,6 @@
+<section class="flex flex-col items-center text-center pt-6 gap-5 px-2">
+    <svg aria-hidden="true" width="140" height="120" viewBox="0 0 140 120"><g fill="#FBF3E4" stroke="#13304A" stroke-width="2"><circle cx="70" cy="20" r="9"/><circle cx="55" cy="45" r="9"/><circle cx="85" cy="45" r="9"/><circle cx="40" cy="70" r="9"/><circle cx="70" cy="70" r="9"/><circle cx="100" cy="70" r="9"/><circle cx="25" cy="95" r="9"/><circle cx="55" cy="95" r="9"/><circle cx="85" cy="95" r="9"/><circle cx="115" cy="95" r="9"/></g></svg>
+    <h1 class="m-0 text-[40px] leading-none">{{ soon_title | default("Extra") }}</h1>
+    <div class="rounded-2xl overflow-hidden max-w-xs" style="background:#FBF3E4;box-shadow:0 2px 0 #C9A574"><div class="pin-stripes" aria-hidden="true"><i></i><i></i></div><p class="m-0 px-5 py-4" style="color:#2C4560">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Esta pista todavía está en obras.{% endif %}</p></div>
+    <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6">Volver a mis salas</a>
+</section>

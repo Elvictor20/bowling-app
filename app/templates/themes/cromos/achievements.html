@@ -1,0 +1,19 @@
+<div class="space-y-4">
+    <button @click="goBack()" class="bc-link text-sm">‹ <span x-text="userId ? 'Volver' : 'Perfil'"></span></button>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#8D9BB3">Abriendo el álbum…</p>
+    <p x-show="error" class="bc-empty" x-text="error"></p>
+    <template x-if="page">
+        <div class="space-y-4">
+            <section class="flex items-end justify-between gap-3">
+                <div><h1 class="m-0 text-[36px] leading-none">Álbum de logros</h1><p class="m-0 mt-1 text-[13px]" style="color:#8D9BB3" x-text="page.user.username"></p></div>
+                <div class="text-right"><div class="anton text-[40px] leading-none" style="color:#F1D27A"><span x-text="page.unlocked"></span><span class="text-[22px]" style="color:#8D9BB3" x-text="'/' + page.total"></span></div></div>
+            </section>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="card-gold card-cut-sm py-2"><div class="anton text-[26px]" x-text="tierCount(3)"></div><div class="text-[11px] font-bold">oro</div></div>
+                <div class="card-silver card-cut-sm py-2"><div class="anton text-[26px]" x-text="tierCount(2)"></div><div class="text-[11px] font-bold">plata</div></div>
+                <div class="card-bronze card-cut-sm py-2"><div class="anton text-[26px]" x-text="tierCount(1)"></div><div class="text-[11px] font-bold">bronce</div></div>
+            </div>
+            {% include "partials/ach_list.html" %}
+        </div>
+    </template>
+</div>

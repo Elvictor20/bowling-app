@@ -1,0 +1,281 @@
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div class="min-w-0 pr-2">
+            <h2 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-primary truncate"
+                x-text="roomName"></h2>
+            <button x-show="reminder.weekday !== null || myRole === 'OWNER'" @click="myRole === 'OWNER' && openReminder()"
+                class="text-xs text-gray-400 mt-0.5 flex items-center gap-1" :class="myRole === 'OWNER' ? 'hover:text-gray-200' : 'cursor-default'" x-cloak>
+                <span>⏰</span>
+                <span x-text="reminder.weekday !== null ? 'Los ' + WEEKDAYS_PL[reminder.weekday] + ' a las ' + reminder.time : 'Poner día de bolos'"></span>
+            </button>
+        </div>
+        <div class="flex space-x-2 shrink-0">
+            <button x-show="myRole === 'OWNER'" @click="showInviteModal = true"
+                class="bg-surface hover:bg-gray-800 border border-gray-700 text-gray-200 p-2 rounded-full shadow transition"
+                x-cloak title="Invitar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                </svg>
+            </button>
+            <a x-show="myRole !== 'VIEWER'" href="/rooms/{{ room_id }}/games/new"
+                class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white p-2 px-4 rounded-full shadow-lg shadow-purple-900/50 font-bold flex items-center transition"
+                x-cloak>
+                <svg class="w-5 h-5 mr-1 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span class="hidden sm:inline">+ Partida</span>
+                <span class="sm:hidden">Partida</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Próxima partida -->
+    <div x-show="nextGame" x-cloak
+        class="rounded-2xl border border-purple-500/40 bg-gradient-to-br from-purple-600/20 to-indigo-600/10 p-4 shadow-lg shadow-purple-900/20">
+        <div class="flex items-start gap-3">
+            <div class="w-14 shrink-0 rounded-xl bg-background/70 border border-gray-700 text-center py-1.5">
+                <div class="text-[10px] uppercase font-bold text-primary" x-text="nextGame && dateParts(nextGame.starts_at).month"></div>
+                <div class="text-2xl font-black text-gray-100 leading-none" x-text="nextGame && dateParts(nextGame.starts_at).day"></div>
+                <div class="text-[10px] text-gray-400 capitalize" x-text="nextGame && dateParts(nextGame.starts_at).weekday"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="text-[11px] uppercase tracking-wide font-bold text-purple-300">Próxima partida</div>
+                <div class="font-bold text-gray-100 text-lg leading-tight" x-text="nextGame && whenLabel(nextGame.starts_at)"></div>
+                <div x-show="nextGame && nextGame.place" class="text-sm text-gray-300 truncate mt-0.5">📍 <span x-text="nextGame && nextGame.place"></span></div>
+                <div class="text-xs font-semibold mt-1" :class="nextGame && startsSoon(nextGame.starts_at) ? 'text-amber-300' : 'text-gray-400'"
+                    x-text="nextGame && countdown(nextGame.starts_at)"></div>
+                <div x-show="nextGame && nextGame.note" class="text-xs text-gray-400 italic mt-1 break-words" x-text="nextGame && '“' + nextGame.note + '”'"></div>
+            </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+            <button @click="shareWhatsApp()"
+                class="flex-1 py-2 rounded-full border border-green-500/40 bg-green-500/10 text-green-300 text-sm font-semibold flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.2-.5-.3z"/></svg>
+                WhatsApp
+            </button>
+            <button x-show="canEdit()" @click="openSchedule()"
+                class="flex-1 py-2 rounded-full border border-gray-700 bg-surface text-gray-200 text-sm font-semibold">Cambiar</button>
+            <button x-show="canEdit()" @click="cancelNextGame()"
+                class="py-2 px-3 rounded-full border border-gray-700 bg-surface text-red-300 text-sm font-semibold" title="Cancelar la partida">✕</button>
+        </div>
+        <div x-show="nextGame && nextGame.created_by" class="text-[10px] text-gray-500 mt-2"
+            x-text="nextGame && 'Fijada por ' + nextGame.created_by"></div>
+    </div>
+    <button x-show="!nextGame && canEdit()" x-cloak @click="openSchedule()"
+        class="w-full rounded-2xl border border-dashed border-gray-700 p-3 text-sm font-semibold text-gray-400 hover:text-gray-200 hover:border-gray-500 flex items-center justify-center gap-2 transition">
+        📅 Fijar la próxima partida
+    </button>
+
+    <!-- Pestañas (Estilo Pills) -->
+    <div class="flex bg-surface p-1 rounded-2xl border border-gray-800 overflow-x-auto snap-x hide-scrollbar">
+        <button @click="activeTab = 'leaderboard'"
+            :class="activeTab === 'leaderboard' ? 'bg-gray-800 text-white shadow' : 'text-gray-400 hover:text-gray-200'"
+            class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap snap-start transition">Top</button>
+        <button @click="activeTab = 'history'"
+            :class="activeTab === 'history' ? 'bg-gray-800 text-white shadow' : 'text-gray-400 hover:text-gray-200'"
+            class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap snap-start transition">Historial</button>
+        <button @click="activeTab = 'stats'"
+            :class="activeTab === 'stats' ? 'bg-gray-800 text-white shadow' : 'text-gray-400 hover:text-gray-200'"
+            class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap snap-start transition">Estadísticas</button>
+    </div>
+
+    <!-- Leaderboard -->
+    <div x-show="activeTab === 'leaderboard'" class="space-y-3">
+        <!-- Tipo de top -->
+        <div class="grid grid-cols-4 gap-1.5">
+            <template x-for="t in tops" :key="t.by">
+                <button @click="selectTop(t.by)"
+                    :class="topBy === t.by ? 'bg-primary text-white border-primary' : 'bg-surface text-gray-400 border-gray-800 hover:text-gray-200'"
+                    class="pt-2 pb-1.5 px-0.5 rounded-xl border text-[11px] font-semibold transition flex flex-col items-center gap-0.5 min-w-0">
+                    <span class="text-base leading-none" x-text="t.icon"></span>
+                    <span x-text="t.label"></span>
+                    <span class="text-[9px] font-medium leading-tight text-center"
+                        :class="topBy === t.by ? 'text-purple-100' : 'text-gray-500'" x-text="t.hint"></span>
+                </button>
+            </template>
+        </div>
+        <template x-for="(entry, index) in leaderboard" :key="entry.user_id">
+            <div class="bg-surface rounded-2xl p-4 border border-gray-800 flex items-center shadow-sm"
+                :class="{'opacity-60': !entry.games_played}">
+
+                <!-- Posición / Medallas -->
+                <div class="w-10 flex-shrink-0 text-center font-bold text-xl"
+                    :class="{'text-yellow-400': entry.rank === 1, 'text-gray-300': entry.rank === 2, 'text-amber-600': entry.rank === 3, 'text-gray-500': !entry.rank || entry.rank > 3}">
+                    <span x-text="entry.rank ? '#' + entry.rank : '–'"></span>
+                </div>
+
+                <!-- Avatar & Info -->
+                <div class="flex-1 flex items-center ml-2 min-w-0">
+                    <div :style="avatarStyle(entry.user_id)"
+                        class="w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                        <span x-text="entry.username.charAt(0).toUpperCase()"></span>
+                    </div>
+                    <div class="ml-3 truncate">
+                        <div class="font-bold text-gray-100 flex items-center">
+                            <a class="bc-plink truncate" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+
+                            <!-- Permisos (solo el propietario) -->
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" x-cloak
+                                @click="memberMenu = entry" title="Permisos"
+                                class="ml-1.5 shrink-0 p-1 -m-1 text-gray-500 hover:text-gray-300 focus:outline-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                            <span x-text="getRoleName(entry.user_id)"></span>
+                            <span>•</span>
+                            <span x-text="entry.games_played + (entry.games_played === 1 ? ' partida' : ' partidas')"></span>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-0.5"
+                            :title="entry.total_strikes + ' plenos, ' + entry.total_spares + ' semiplenos'">
+                            🎳 <span class="font-semibold text-gray-300" x-text="entry.total_strikes"></span>
+                            · 🔲 <span class="font-semibold text-gray-300" x-text="entry.total_spares"></span>
+                            · 🏆 <span class="font-semibold text-gray-300" x-text="entry.wins"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Valor del top elegido -->
+                <div class="ml-4 flex-shrink-0 text-right">
+                    <div class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-br from-purple-400 to-primary"
+                        x-text="topValue(entry)"></div>
+                    <div x-show="currentTop().unit" class="text-[10px] text-gray-500 uppercase font-bold"
+                        x-text="currentTop().unit"></div>
+                </div>
+            </div>
+        </template>
+
+        <div x-show="leaderboard.length === 0"
+            class="p-8 text-center text-gray-500 bg-surface rounded-2xl border border-dashed border-gray-700">
+            Aún no hay puntuaciones.
+        </div>
+        <p x-show="leaderboard.length > 0 && currentTop().note" class="text-[11px] text-gray-500 text-center pt-1"
+            x-text="currentTop().note"></p>
+    </div>
+
+    <!-- Historial de Partidas -->
+    <div x-show="activeTab === 'history'" class="space-y-4">
+        <template x-for="game in games" :key="game.id">
+            <div class="bg-surface border border-gray-800 rounded-2xl p-5 shadow-sm">
+                <div class="flex justify-between items-start" :class="game.isDetailed ? 'cursor-pointer' : ''"
+                    @click="if(game.isDetailed) game.expanded = !game.expanded">
+                    <div class="flex-1">
+                        <div class="font-bold text-gray-100 flex items-center gap-2">
+                            <span x-text="new Date(game.played_at).toLocaleDateString()"></span>
+                            <span class="text-xs bg-gray-800 text-gray-300 px-2 py-0.5 rounded-full font-medium"
+                                x-text="new Date(game.played_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})"></span>
+                        </div>
+                        <div x-show="game.winner" class="text-sm text-gray-400 mt-2 flex items-center gap-1">
+                            🏆 <a class="bc-plink font-bold text-gray-100" :href="'/players/' + game.winner?.user_id" x-text="game.winner?.user.username"></a>
+                            <span>gana la partida</span>
+                        </div>
+                        <div x-show="!game.isDetailed"
+                            class="mt-2 text-[10px] font-semibold text-purple-400/70 uppercase tracking-wide">
+                            • Modo Rápido
+                        </div>
+
+                        <!-- Clasificación de la partida -->
+                        <div class="mt-3 space-y-2">
+                            <template x-for="sc in game.scores" :key="sc.id">
+                                <div class="flex items-center gap-2 text-sm">
+                                    <span class="w-6 shrink-0 text-center font-bold"
+                                        :class="{'text-yellow-400': sc.rank === 1, 'text-gray-300': sc.rank === 2, 'text-amber-600': sc.rank === 3, 'text-gray-500': sc.rank > 3}"
+                                        x-text="'#' + sc.rank"></span>
+                                    <div class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold"
+                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.username.charAt(0).toUpperCase()"></div>
+                                    <a class="bc-plink flex-1 min-w-0 truncate font-medium text-gray-200"
+                                        :href="'/players/' + sc.user_id" x-text="sc.user.username"></a>
+                                    <span class="shrink-0 text-xs text-gray-400 whitespace-nowrap"
+                                        :title="sc.strikes + ' plenos, ' + sc.spares + ' semiplenos'">
+                                        🎳 <span class="font-semibold text-gray-300" x-text="sc.strikes"></span>
+                                        · 🔲 <span class="font-semibold text-gray-300" x-text="sc.spares"></span>
+                                    </span>
+                                    <span class="w-16 shrink-0 text-right font-bold text-primary whitespace-nowrap"
+                                        x-text="sc.score + ' pts'"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div x-show="game.isDetailed"
+                        class="bg-gray-800 p-2 rounded-full text-gray-400 hover:text-white transition ml-2">
+                        <svg x-show="!game.expanded" class="w-5 h-5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg>
+                        <svg x-show="game.expanded" class="w-5 h-5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div x-show="game.isDetailed && game.expanded" class="mt-5 border-t border-gray-800 pt-5" x-transition>
+                    <div class="space-y-6">
+                        <template x-for="sc in game.scores">
+                            <div class="overflow-x-auto pb-2 hide-scrollbar">
+                                <div class="font-bold text-gray-200 mb-3 flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                                        :style="avatarStyle(sc.user_id)" x-text="sc.user.username.charAt(0).toUpperCase()"></div>
+                                    <a class="bc-plink" :href="'/players/' + sc.user_id" x-text="sc.user.username"></a>
+                                    <span class="text-primary" x-text="sc.score + ' pts'"></span>
+                                </div>
+                                <!-- Traditional Scoreboard Display -->
+                                <table
+                                    class="text-center text-xs font-mono border-collapse border border-gray-700 bg-background w-max">
+                                    <thead>
+                                        <tr class="bg-gray-800 text-gray-400">
+                                            <template x-for="f in 10">
+                                                <th class="border border-gray-700 px-3 py-1.5" x-text="f"></th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody x-show="sc.frames_data && sc.frames_data.length">
+                                        <tr>
+                                            <template x-for="(frame, i) in sc.frames_data">
+                                                <td class="border border-gray-700 p-0 align-top text-gray-200 w-12">
+                                                    <div class="flex border-b border-gray-700 h-6">
+                                                        <div class="flex-1 border-r border-gray-700 flex items-center justify-center"
+                                                            x-text="frame.roll1"></div>
+                                                        <div class="flex-1 flex items-center justify-center"
+                                                            :class="{'border-r border-gray-700': i === 9}"
+                                                            x-text="frame.roll2"></div>
+                                                        <template x-if="i === 9">
+                                                            <div class="flex-1 flex items-center justify-center text-primary"
+                                                                x-text="frame.roll3"></div>
+                                                        </template>
+                                                    </div>
+                                                    <div class="h-6 flex items-center justify-center font-bold text-primary"
+                                                        x-text="frame.score"></div>
+                                                </td>
+                                            </template>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div x-show="!sc.frames_data || !sc.frames_data.length"
+                                    class="text-xs text-gray-500 mt-2">Detalle no disponible.</div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <div x-show="games.length === 0"
+            class="p-8 text-center text-gray-500 bg-surface rounded-2xl border border-dashed border-gray-700">
+            Aún no hay histórico de partidas.
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div x-show="activeTab === 'stats'">
+        {% include "partials/room_stats.html" %}
+    </div>
+</div>

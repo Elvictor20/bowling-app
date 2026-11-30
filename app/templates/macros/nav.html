@@ -1,0 +1,6 @@
+{# El botón «+» central depende de dónde estés: en Billar crea un duelo, dentro de un duelo apunta una partida,
+   dentro de una sala apunta una partida de bolos y en el resto crea una sala. Importar «with context». #}
+{% macro plus_href(room_id) -%}{% if plus_url %}{{ plus_url }}{% elif room_id %}/rooms/{{ room_id }}/games/new{% else %}/rooms?nueva=1{% endif %}{%- endmacro %}
+{% macro plus_label(room_id) -%}{% if plus_text %}{{ plus_text }}{% elif room_id %}Apuntar partida{% else %}Crear sala{% endif %}{%- endmacro %}
+{# Marca el enlace de la sección en la que estás #}
+{% macro tab(section) -%}{% if (nav_active or 'salas') == section %} aria-current="page"{% endif %}{%- endmacro %}

@@ -1,0 +1,20 @@
+<div class="space-y-4">
+    <button @click="goBack()" class="bc-link text-sm">‹ <span x-text="userId ? 'Volver' : 'Perfil'"></span></button>
+    <p x-show="loading" class="px text-[10px] text-center py-10 blink">Cargando…</p>
+    <p x-show="error" class="bc-empty" x-text="error"></p>
+    <template x-if="page">
+        <div class="space-y-4">
+            <section class="pixel-box p-4">
+                <h1 class="m-0 text-[16px]" style="text-shadow:3px 3px 0 #E4002B">Logros</h1>
+                <p class="m-0 mt-2 text-sm font-semibold" style="color:#C9D2F2" x-text="page.user.username"></p>
+                <div class="flex items-center gap-2.5 mt-3">
+                    <span class="px text-[9px]" style="color:#3CB043" x-text="'Nv ' + (1 + Math.floor(page.unlocked / 4))"></span>
+                    <div class="flex-1 h-[16px] flex" style="border:3px solid #fff"><div  :style="`background:repeating-linear-gradient(90deg,#3CB043 0 8px,#2E8C35 8px 10px);${`width:${page.unlocked / page.total * 100}%`}`"></div></div>
+                    <span class="px text-[9px]" x-text="page.unlocked + '/' + page.total"></span>
+                </div>
+                <div class="flex gap-4 mt-3 text-xs font-bold"><span style="color:#FFC800" x-text="tierCount(3) + ' oro'"></span><span style="color:#DCE2F7" x-text="tierCount(2) + ' plata'"></span><span style="color:#FF8A00" x-text="tierCount(1) + ' bronce'"></span></div>
+            </section>
+            {% include "partials/ach_list.html" %}
+        </div>
+    </template>
+</div>

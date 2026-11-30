@@ -1,0 +1,52 @@
+{# Crear un duelo: común a todos los estilos (cada uno lo viste con su hoja) #}
+<div class="space-y-4">
+    <a href="/billar" class="inline-flex items-center gap-1 text-sm font-semibold text-gray-400">‹ Mis duelos</a>
+    <div>
+        <h1 class="m-0 text-2xl font-black text-gray-100">Crear duelo</h1>
+        <p class="mt-1 mb-0 text-sm text-gray-400">Elige quién juega en cada equipo. Pueden ser uno contra uno o por parejas.</p>
+    </div>
+    <label class="block">
+        <span class="block text-xs font-semibold text-gray-400 mb-1.5">Nombre del duelo (opcional)</span>
+        <input x-model="name" maxlength="40" :placeholder="placeholder" class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base outline-none">
+    </label>
+    <div class="grid grid-cols-2 gap-2.5">
+        <template x-for="side in ['A', 'B']" :key="side">
+            <div class="bg-surface rounded-2xl border-2 p-3" :class="side === 'A' ? 'bc-ta-bd' : 'bc-tb-bd'">
+                <div class="text-sm font-extrabold" :class="side === 'A' ? 'bc-ta' : 'bc-tb'" x-text="'Equipo ' + side"></div>
+                <div class="flex flex-col gap-1.5 mt-2">
+                    <template x-for="u in (side === 'A' ? teamA : teamB)" :key="u.id">
+                        <div class="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg text-sm font-semibold text-gray-100" :class="side === 'A' ? 'bc-ta-bg' : 'bc-tb-bg'">
+                            <span class="flex-1 min-w-0 truncate" x-text="label(u)"></span>
+                            <button type="button" @click="remove(u, side)" class="w-7 h-7 rounded-md text-base" :class="side === 'A' ? 'bc-ta' : 'bc-tb'" :aria-label="'Quitar a ' + u.username">×</button>
+                        </div>
+                    </template>
+                    <p x-show="!(side === 'A' ? teamA : teamB).length" class="m-0 text-xs text-gray-500">Nadie todavía</p>
+                </div>
+            </div>
+        </template>
+    </div>
+    <div class="bg-surface rounded-2xl border border-gray-800 p-3.5">
+        <label class="block">
+            <span class="block text-xs font-semibold text-gray-400 mb-1.5">Buscar jugador por nombre de usuario</span>
+            <input x-model="q" @input="search()" placeholder="Por ejemplo: laura" autocomplete="off" autocapitalize="none" spellcheck="false" class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base outline-none">
+        </label>
+        <p x-show="q.trim().replace(/^@/, '').length < 2" class="m-0 mt-2 text-xs text-gray-500">Escribe al menos 2 letras.</p>
+        <p x-show="searching" x-cloak class="m-0 mt-2 text-xs text-gray-500">Buscando…</p>
+        <ul class="list-none m-0 mt-1 p-0">
+            <template x-for="u in visibleResults" :key="u.id">
+                <li class="flex items-center gap-2.5 py-2 border-t border-gray-800">
+                    <span class="w-9 h-9 shrink-0 rounded-full bg-gray-800 text-gray-300 font-bold flex items-center justify-center" x-text="u.username.charAt(0).toUpperCase()"></span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block text-[15px] font-semibold text-gray-100 truncate" x-text="u.username"></span>
+                        <span class="block text-xs text-gray-500 truncate" x-text="u.full_name"></span>
+                    </span>
+                    <button type="button" @click="add(u, 'A')" class="h-9 px-3 rounded-full border bc-ta-bd bc-ta text-[13px] font-bold" :aria-label="'Añadir a ' + u.username + ' al equipo A'">A</button>
+                    <button type="button" @click="add(u, 'B')" class="h-9 px-3 rounded-full border bc-tb-bd bc-tb text-[13px] font-bold" :aria-label="'Añadir a ' + u.username + ' al equipo B'">B</button>
+                </li>
+            </template>
+        </ul>
+        <p x-show="q.trim().replace(/^@/, '').length >= 2 && !searching && !visibleResults.length" x-cloak class="m-0 mt-2 text-xs text-gray-500">No hay nadie con ese usuario.</p>
+    </div>
+    <p x-show="error" x-cloak class="m-0 text-sm text-red-400" role="alert" x-text="error"></p>
+    <button type="button" @click="create()" :disabled="!canCreate" class="w-full py-3.5 rounded-full bg-primary text-white text-base font-extrabold disabled:opacity-50" x-text="saving ? 'Creando…' : 'Crear duelo'">Crear duelo</button>
+</div>

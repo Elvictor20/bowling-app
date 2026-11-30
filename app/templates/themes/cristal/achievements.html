@@ -1,0 +1,21 @@
+<div class="space-y-4">
+    <button @click="goBack()" class="bc-link text-sm">‹ <span x-text="userId ? 'Volver' : 'Perfil'"></span></button>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#C9CDEE">Cargando logros…</p>
+    <p x-show="error" class="bc-empty" x-text="error"></p>
+    <template x-if="page">
+        <div class="space-y-4">
+            <section class="glass rounded-[24px] p-5 flex items-center gap-4">
+                <div class="relative w-24 h-24 shrink-0">
+                    <svg viewBox="0 0 36 36" class="w-24 h-24 -rotate-90" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" :stroke-dasharray="`${page.unlocked / page.total * 97.4} 97.4`"/></svg>
+                    <div class="absolute inset-0 flex items-center justify-center text-xl font-extrabold" x-text="Math.round(page.unlocked / page.total * 100) + '%'"></div>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="m-0 text-[26px] font-extrabold">Logros</h1>
+                    <p class="m-0 text-sm" style="color:#D8DBF5"><span x-text="page.user.username"></span> · <b x-text="page.unlocked"></b> de <span x-text="page.total"></span></p>
+                    <p class="m-0 mt-1 text-xs" style="color:#C9CDEE"><span x-text="tierCount(3)"></span> oro · <span x-text="tierCount(2)"></span> plata · <span x-text="tierCount(1)"></span> bronce</p>
+                </div>
+            </section>
+            {% include "partials/ach_list.html" %}
+        </div>
+    </template>
+</div>

@@ -1,0 +1,31 @@
+<div class="space-y-4">
+    <a href="/billar" class="text-sm font-semibold no-underline" style="color:#C9CDEE">‹ Mis duelos</a>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#C9CDEE">Cargando duelo…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <template x-if="d">
+        <div class="space-y-4">
+            <div><h1 class="m-0 text-[28px] font-extrabold tracking-tight break-words" x-text="title"></h1><p class="text-[13px] m-0 mt-1" style="color:#C9CDEE" x-text="playedText"></p></div>
+            <section class="glass rounded-[26px] p-4">
+                <div class="grid items-stretch gap-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+                    <div class="rounded-[20px] p-3 text-center bc-ta-bg" :style="lead === 'A' ? 'box-shadow:inset 0 0 0 1.5px var(--team-a)' : ''"><div class="text-sm font-bold break-words" x-html="aLinks"></div><div class="text-[58px] font-extrabold leading-none mt-1 bc-ta" x-text="d.wins_a"></div><div class="text-xs" style="color:#C9CDEE">victorias</div></div>
+                    <div class="rounded-[20px] p-3 text-center bc-tb-bg" :style="lead === 'B' ? 'box-shadow:inset 0 0 0 1.5px var(--team-b)' : ''"><div class="text-sm font-bold break-words" x-html="bLinks"></div><div class="text-[58px] font-extrabold leading-none mt-1 bc-tb" x-text="d.wins_b"></div><div class="text-xs" style="color:#C9CDEE">victorias</div></div>
+                </div>
+                <p class="m-0 mt-3 text-center text-[16px] font-extrabold" x-text="verdict"></p>
+                <p class="m-0 mt-1 text-center text-xs" style="color:#C9CDEE" x-text="drawsText"></p>
+            </section>
+            <button type="button" @click="openAdd()" class="bc-btn-solid w-full py-3.5">Apuntar partida</button>
+            <div class="flex items-center justify-between"><h2 class="m-0 text-lg font-extrabold">Partidas</h2>
+                <button type="button" x-show="d.games_played" @click="removeLast()" class="text-[13px] font-semibold py-1.5" style="color:#FFB4C6">Borrar la última apuntada</button></div>
+            <ol class="list-none m-0 p-0 flex flex-col gap-2">
+                <template x-for="g in games" :key="g.id">
+                    <li class="glass flex gap-3 items-center p-3 rounded-[18px]">
+                        <span class="w-10 h-10 shrink-0 rounded-full font-extrabold flex items-center justify-center" :class="g.result === 'A' ? 'bc-ta-bg bc-ta' : g.result === 'B' ? 'bc-tb-bg bc-tb' : ''" :style="g.result === 'DRAW' ? 'background:rgba(255,255,255,.16)' : ''" x-text="g.badge"></span>
+                        <span class="flex-1 min-w-0"><span class="block text-[15px] font-bold" x-text="g.title"></span><span class="block text-xs mt-0.5" style="color:#C9CDEE" x-text="g.reason"></span></span>
+                        <span class="text-xs text-right whitespace-nowrap" style="color:#C9CDEE" x-text="g.when"></span>
+                    </li>
+                </template>
+            </ol>
+            <p x-show="!d.games_played" class="bc-empty glass">Aún no hay partidas. Apunta la primera.</p>
+        </div>
+    </template>
+</div>

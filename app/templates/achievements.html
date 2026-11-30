@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Logros · BowlingClub{% endblock %}
+{% block content %}
+<div x-data="achievementsPage({{ user_id | tojson }})" x-init="init()" class="bc-page bc-achievements">
+    {% include ["themes/" ~ theme ~ "/achievements.html", "themes/clasico/achievements.html"] %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/achievements.js"></script>{% endblock %}

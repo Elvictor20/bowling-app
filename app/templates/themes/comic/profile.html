@@ -1,0 +1,27 @@
+<p x-show="loading" class="text-center py-10 font-bold animate-pulse">Dibujando la viñeta…</p>
+<section x-show="!loading && user" x-cloak class="panel p-4 relative">
+    <div class="flex items-center gap-4">
+        <div class="w-24 h-24 shrink-0 burst flex items-center justify-center" style="background:#29B6F6"><span class="bangers text-[44px]" style="color:#fff;text-shadow:2px 2px 0 #111" x-text="user?.username?.charAt(0).toUpperCase()"></span></div>
+        <div class="min-w-0">
+            <h1 class="m-0 bangers text-[36px] leading-none" x-text="user?.username"></h1>
+            <p class="m-0 text-sm font-semibold"><span x-text="user?.full_name"></span></p>
+        </div>
+    </div>
+    <div x-show="user?.nicknames?.length" class="mt-3 relative inline-block px-3 py-2 font-extrabold" style="background:#fff;border:3px solid #111;border-radius:18px">
+        <span x-text="'«¡Soy ' + (user?.nicknames?.[user.nicknames.length - 1] || '') + '!»'"></span>
+    </div>
+</section>
+<section x-show="!loading && user" x-cloak class="grid grid-cols-3 gap-2.5 text-center">
+    <div class="panel py-2.5" style="background:#FF2E88;color:#fff"><div class="bangers text-[30px]" x-text="user?.total_score"></div><div class="text-xs font-bold">puntos</div></div>
+    <div class="panel py-2.5" style="background:#29B6F6"><div class="bangers text-[30px]" x-text="user?.total_strikes"></div><div class="text-xs font-bold">¡plenos!</div></div>
+    <div class="panel py-2.5" style="background:#FFB300"><div class="bangers text-[30px]" x-text="user?.total_spares"></div><div class="text-xs font-bold">semiplenos</div></div>
+</section>
+<section x-show="!loading && user?.nicknames?.length > 1" x-cloak class="flex flex-wrap gap-2">
+    <template x-for="nick in user?.nicknames"><span class="px-3 py-1 text-sm font-bold" style="background:#fff;border:2.5px solid #111" x-text="nick"></span></template>
+</section>
+<a href="/profile/achievements" :href="achHref" x-show="!loading && ach" x-cloak class="panel block p-4 no-underline" style="color:#111">
+    <div class="flex justify-between items-baseline"><span class="bangers text-[26px]">Logros</span><span class="font-extrabold text-sm">Ver todos ›</span></div>
+    <div class="text-sm font-semibold"><b x-text="ach?.unlocked"></b> de <span x-text="ach?.total"></span> conseguidos</div>
+    <div class="h-4 mt-2" style="border:2.5px solid #111;background:#fff"><div class="h-full"  :style="`background:#FF2E88;${ach ? `width:${ach.unlocked / ach.total * 100}%` : ''}`"></div></div>
+    <div class="flex gap-2 mt-3"><template x-for="a in recentAchievements()" :key="a.id"><div class="w-11 h-11 flex items-center justify-center text-2xl" style="border:2.5px solid #111;background:#FFE14D" :title="a.title" x-text="a.icon"></div></template></div>
+</a>

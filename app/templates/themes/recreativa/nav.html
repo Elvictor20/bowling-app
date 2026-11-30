@@ -1,0 +1,11 @@
+{% from "macros/nav.html" import plus_href, plus_label, tab with context %}
+<nav class="bc-nav fixed bottom-0 inset-x-0 z-50" style="background:#08133A; border-top:4px solid #fff; padding-bottom: env(safe-area-inset-bottom)">
+    <div class="max-w-lg mx-auto h-[64px] grid grid-cols-5">
+        <a href="/rooms"{{ tab('salas') }} class="bc-nav-link flex items-center justify-center px text-[10px] no-underline" style="color:#FFC800">Salas</a>
+        <a href="/billar"{{ tab('billar') }} class="bc-nav-link flex items-center justify-center px text-[10px] no-underline" style="color:#C9D2F2">Billar</a>
+        <a href="{{ plus_href(room_id) }}" aria-label="{{ plus_label(room_id) }}" class="flex items-center justify-center no-underline" style="background:#E4002B;color:#fff;border-left:4px solid #fff;border-right:4px solid #fff"><svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></svg></a>
+        <a href="/extra"{{ tab('extra') }} class="bc-nav-link flex items-center justify-center px text-[10px] no-underline" style="color:#C9D2F2">Extra</a>
+        <a href="/profile"{{ tab('perfil') }} class="bc-nav-link flex items-center justify-center px text-[10px] no-underline" style="color:#C9D2F2">Perfil</a>
+    </div>
+</nav>
+<div class="h-24" aria-hidden="true"></div>

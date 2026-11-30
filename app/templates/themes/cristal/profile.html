@@ -1,0 +1,22 @@
+<p x-show="loading" class="text-center py-10 animate-pulse" style="color:#C9CDEE">Cargando perfil…</p>
+<section x-show="!loading && user" x-cloak class="flex items-center gap-4 pt-2">
+    <div class="ball w-28 h-28 shrink-0 flex items-center justify-center"><span class="text-[40px] font-extrabold" style="text-shadow:0 2px 10px rgba(0,0,0,.5)" x-text="user?.username?.charAt(0).toUpperCase()"></span></div>
+    <div class="min-w-0">
+        <h1 class="m-0 text-[30px] font-extrabold tracking-tight leading-tight" x-text="user?.username"></h1>
+        <p class="m-0 text-sm" style="color:#BFF4F8"><span x-text="user?.full_name"></span></p>
+        <div class="flex flex-wrap gap-1.5 mt-2" x-show="user?.nicknames?.length">
+            <template x-for="nick in user?.nicknames"><span class="glass px-2.5 py-0.5 rounded-full text-xs font-bold" x-text="nick"></span></template>
+        </div>
+    </div>
+</section>
+<section x-show="!loading && user" x-cloak class="glass rounded-[22px] grid grid-cols-3 text-center py-4">
+    <div><div class="text-[26px] font-extrabold" x-text="user?.total_score"></div><div class="text-xs" style="color:#C9CDEE">puntos</div></div>
+    <div style="border-left:1px solid rgba(255,255,255,.18);border-right:1px solid rgba(255,255,255,.18)"><div class="text-[26px] font-extrabold" x-text="user?.total_strikes"></div><div class="text-xs" style="color:#C9CDEE">plenos</div></div>
+    <div><div class="text-[26px] font-extrabold" x-text="user?.total_spares"></div><div class="text-xs" style="color:#C9CDEE">semiplenos</div></div>
+</section>
+<a href="/profile/achievements" :href="achHref" x-show="!loading && ach" x-cloak class="glass block rounded-[22px] p-4 no-underline text-white">
+    <div class="flex justify-between"><b>Logros</b><span class="text-sm" style="color:#BFF4F8">Ver todos ›</span></div>
+    <div class="text-sm mt-1" style="color:#D8DBF5"><b x-text="ach?.unlocked"></b> de <span x-text="ach?.total"></span> conseguidos</div>
+    <div class="h-2 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.15)"><div class="h-full rounded-full bg-white" :style="ach ? `width:${ach.unlocked / ach.total * 100}%` : ''"></div></div>
+    <div class="flex gap-2 mt-3"><template x-for="a in recentAchievements()" :key="a.id"><div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background:rgba(255,255,255,.14)" :title="a.title" x-text="a.icon"></div></template></div>
+</a>

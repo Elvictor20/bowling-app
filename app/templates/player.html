@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Jugador · BowlingClub{% endblock %}
+{% block content %}
+<div x-data="profileData({{ user_id }})" x-init="init()" class="bc-page bc-profile bc-player space-y-6">
+    <button type="button" onclick="history.length > 1 ? history.back() : location.assign('/rooms')" class="bc-link text-sm">‹ Volver</button>
+    <p x-show="notFound" x-cloak class="bc-empty text-center" x-text="notFound"></p>
+    {% include ["themes/" ~ theme ~ "/profile.html", "themes/clasico/profile.html"] %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/profile.js"></script>{% endblock %}

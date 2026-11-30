@@ -1,0 +1,15 @@
+<p x-show="loading" class="text-center py-10 animate-pulse" style="color:#5E6472">Cargando…</p>
+<section x-show="!loading && user" x-cloak class="pt-2">
+    <h1 class="m-0 text-[44px] leading-none" x-text="user?.username"></h1>
+    <p class="m-0 mt-2 text-sm" style="color:#5E6472"><span x-text="user?.full_name"></span><span x-show="user?.nicknames?.length" x-text="' · ' + (user?.nicknames || []).join(', ')"></span></p>
+</section>
+<section x-show="!loading && user" x-cloak class="grid grid-cols-3 gap-2">
+    <div class="bg-white rounded-[20px] p-3.5"><div class="text-[26px] font-black tracking-tight" x-text="user?.total_score"></div><div class="text-xs" style="color:#5E6472">puntos</div></div>
+    <div class="bg-white rounded-[20px] p-3.5"><div class="text-[26px] font-black tracking-tight" style="color:#2B4BFF" x-text="user?.total_strikes"></div><div class="text-xs" style="color:#5E6472">plenos</div></div>
+    <div class="bg-white rounded-[20px] p-3.5"><div class="text-[26px] font-black tracking-tight" x-text="user?.total_spares"></div><div class="text-xs" style="color:#5E6472">semiplenos</div></div>
+</section>
+<a href="/profile/achievements" :href="achHref" x-show="!loading && ach" x-cloak class="block bg-white rounded-[20px] p-4 no-underline" style="color:#0E0F14">
+    <div class="flex justify-between items-baseline"><span class="font-extrabold text-lg">Logros</span><span class="text-sm font-bold" style="color:#2B4BFF" x-text="ach ? ach.unlocked + ' de ' + ach.total : ''"></span></div>
+    <div class="mt-2">{% set lane_pct = "(ach ? ach.unlocked / ach.total * 100 : 0)" %}{% set lane_hot = "true" %}{% include "themes/minimal/lane.html" %}</div>
+    <div class="flex gap-2 mt-3"><template x-for="a in recentAchievements()" :key="a.id"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl" style="background:#EEF0F3" :title="a.title" x-text="a.icon"></div></template></div>
+</a>

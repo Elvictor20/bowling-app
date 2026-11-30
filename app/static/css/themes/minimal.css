@@ -1,0 +1,21 @@
+/* Minimal con bolos: claro, limpio y un solo azul */
+.theme-minimal {
+  --bg: #F1F2F4; --surface: #FFFFFF; --surface-2: #EEF0F3; --border: #E2E5EA; --text: #0E0F14; --text-2: #2A2E38; --muted: #5E6472; --faint: #6C727F;
+  --primary: #2B4BFF; --on-primary: #FFFFFF; --primary-text: #2B4BFF; --primary-soft: rgba(43,75,255,.12); --accent: #2B4BFF;
+  --radius: 12px; --radius-lg: 20px; --radius-btn: 12px; --radius-chip: 10px; --font-body: 'Schibsted Grotesk', system-ui, sans-serif; --font-display: 'Schibsted Grotesk', system-ui, sans-serif;
+  --shadow: 0 12px 32px rgba(14,15,20,.10); --scrim: rgba(14,15,20,.35); --error: #c81e3a; --ok: #167a3e;
+}
+.theme-minimal h1, .theme-minimal h2 { font-weight: 900; letter-spacing: -.8px; }
+.theme-minimal .bg-surface.border { border-color: transparent; }
+.theme-minimal .bc-chip { border: none; background: #E2E5EA; color: #3A3F4A; }
+.theme-minimal .bc-chip.is-on { background: #0E0F14; color: #fff; }
+.theme-minimal .bc-hgame, .theme-minimal .ach-item { border: none; }
+.theme-minimal .bc-hgame-date { font-weight: 900; letter-spacing: -.3px; }
+.theme-minimal .bc-hrow-score { font-weight: 900; }
+.theme-minimal .bc-hrow.is-first .bc-hrow-score { color: #2B4BFF; }
+.theme-minimal .ach-tile { border: none !important; background: #EEF0F3; }
+.theme-minimal .ach-item.is-unlocked .ach-tile { background: rgba(43,75,255,.10); }
+.theme-minimal .ach-filter { border: none; }
+
+/* Billar: colores de los equipos */
+.theme-minimal { --team-a: #2B4BFF; --team-a-soft: rgba(43,75,255,.10); --team-b: #F26B1D; --team-b-soft: rgba(242,107,29,.10); }

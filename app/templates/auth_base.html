@@ -1,0 +1,18 @@
+{% from "macros/brand.html" import mark %}
+<!DOCTYPE html>
+<html lang="es" class="{{ 'dark' if theme_meta.dark else 'light' }}">
+<head>
+{% include "partials/head.html" %}
+    <title>{% block title %}BowlingClub{% endblock %}</title>
+    {% block guard %}<script>if (localStorage.getItem('token')) location.href = '/rooms';</script>{% endblock %}
+    <script src="/static/js/pages/auth.js"></script>
+</head>
+<body class="theme-{{ theme }}{{ ' skinned' if theme != 'clasico' }}{{ ' is-light' if not theme_meta.dark }} bc-auth-body bg-background text-gray-100 min-h-screen font-sans">
+    <div class="bc-auth">
+        {% include ["themes/" ~ theme ~ "/auth_hero.html", "themes/clasico/auth_hero.html"] %}
+        <div class="bc-auth-card">
+            {% block form %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

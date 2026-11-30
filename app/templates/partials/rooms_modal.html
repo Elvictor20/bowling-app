@@ -1,0 +1,12 @@
+{# Crear una sala: panel común a todos los estilos #}
+<div x-show="showModal" x-cloak class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4" style="background: var(--scrim, rgba(0,0,0,.6))" @click.self="showModal = false">
+    <form @submit.prevent="createRoom" class="bc-sheet">
+        <h3 class="bc-sheet-title">Crear sala</h3>
+        <label class="bc-field"><span>Nombre de la sala</span>
+            <input x-model="newRoomName" type="text" maxlength="60" placeholder="Por ejemplo: Los del jueves" class="bc-input" x-effect="if (showModal) $nextTick(() => $el.focus())"></label>
+        <div class="bc-sheet-actions">
+            <button type="button" @click="showModal = false" class="bc-btn-ghost">Cancelar</button>
+            <button type="submit" :disabled="!newRoomName || creating" class="bc-btn-solid">Crear sala</button>
+        </div>
+    </form>
+</div>

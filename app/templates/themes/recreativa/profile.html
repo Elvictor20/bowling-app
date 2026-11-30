@@ -1,0 +1,24 @@
+<p x-show="loading" class="px text-[10px] text-center py-10 blink">Cargando…</p>
+<section x-show="!loading && user" x-cloak class="pixel-box p-4 space-y-3">
+    <div class="flex items-center gap-3">
+        <div class="w-16 h-16 shrink-0 flex items-center justify-center px text-[24px]" style="background:#E4002B;border:3px solid #fff" x-text="user?.username?.charAt(0).toUpperCase()"></div>
+        <div class="min-w-0"><h1 class="m-0 text-[15px] uppercase truncate" x-text="user?.username"></h1><p class="m-0 mt-1 text-sm font-semibold" style="color:#C9D2F2"><span x-text="user?.full_name"></span></p></div>
+    </div>
+    <div class="flex items-center gap-2.5" x-show="ach">
+        <span class="px text-[9px]" style="color:#3CB043" x-text="'Nv ' + (ach ? 1 + Math.floor(ach.unlocked / 4) : 1)"></span>
+        <div class="flex-1 h-[14px] flex" style="border:3px solid #fff"><div  :style="`background:repeating-linear-gradient(90deg,#3CB043 0 8px,#2E8C35 8px 10px);${ach ? `width:${ach.unlocked / ach.total * 100}%` : ''}`"></div></div>
+    </div>
+</section>
+<section x-show="!loading && user" x-cloak class="grid grid-cols-3 gap-2 text-center">
+    <div class="p-2.5" style="border:3px solid #FFC800"><div class="px text-[14px]" style="color:#FFC800" x-text="user?.total_score"></div><div class="text-xs font-bold mt-1.5">Puntos</div></div>
+    <div class="p-2.5" style="border:3px solid #E4002B"><div class="px text-[14px]" style="color:#ff6b81" x-text="user?.total_strikes"></div><div class="text-xs font-bold mt-1.5">Plenos</div></div>
+    <div class="p-2.5" style="border:3px solid #3CB043"><div class="px text-[14px]" style="color:#3CB043" x-text="user?.total_spares"></div><div class="text-xs font-bold mt-1.5">Semiplenos</div></div>
+</section>
+<section x-show="!loading && user?.nicknames?.length" x-cloak>
+    <h2 class="m-0 mb-2" style="color:#FFC800">Motes</h2>
+    <div class="flex flex-wrap gap-2"><template x-for="nick in user?.nicknames"><span class="px-2.5 py-1 text-sm font-bold" style="border:2px solid #4A5DA8" x-text="nick"></span></template></div>
+</section>
+<a href="/profile/achievements" :href="achHref" x-show="!loading && ach" x-cloak class="block p-3 no-underline" style="border:3px solid #fff;color:#fff">
+    <div class="flex justify-between items-center"><span class="px text-[10px]" style="color:#FFC800">Logros</span><span class="text-sm font-bold" x-text="ach ? ach.unlocked + '/' + ach.total + ' ▶' : ''"></span></div>
+    <div class="flex gap-2 mt-3"><template x-for="a in recentAchievements()" :key="a.id"><div class="w-11 h-11 flex items-center justify-center text-2xl" style="border:2px solid #FFC800;background:#0A1640" :title="a.title" x-text="a.icon"></div></template></div>
+</a>

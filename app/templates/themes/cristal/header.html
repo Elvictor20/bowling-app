@@ -1,0 +1,5 @@
+{% set avatar_class = "glass w-[38px] h-[38px] rounded-full text-white font-extrabold text-sm flex items-center justify-center" %}
+<header class="sticky top-0 z-40 px-4 py-3 flex justify-between items-center" style="background: rgba(11,16,48,.35); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px)">
+    <a href="/rooms" class="flex items-center gap-2 text-[19px] font-extrabold tracking-tight text-white no-underline">{{ mark("cristal", 26) }}BowlingClub</a>
+    {% include "partials/user_menu.html" %}
+</header>

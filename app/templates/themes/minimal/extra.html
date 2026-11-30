@@ -1,0 +1,9 @@
+<section class="pt-6 space-y-4">
+    <h1 class="m-0 text-[48px] leading-none">{{ soon_title | default("Extra") }}</h1>
+    <div class="bg-white rounded-[20px] p-5 space-y-3">
+        <p class="m-0 text-[17px] font-bold">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí.{% endif %}</p>
+        <p class="m-0 text-sm" style="color:#5E6472">Todavía va por la mitad de la pista.</p>
+        {% set lane_pct = "50" %}{% set lane_hot = "true" %}{% include "themes/minimal/lane.html" %}
+    </div>
+    <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6">Volver a mis salas</a>
+</section>
