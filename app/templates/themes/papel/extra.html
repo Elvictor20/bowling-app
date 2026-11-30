@@ -1,0 +1,8 @@
+<section class="pt-4 space-y-5">
+    <div><div class="text-xs font-semibold red">Página</div><h1 class="m-0 text-[44px] leading-tight">{{ soon_title | default("Extra") }}</h1></div>
+    <div class="postit mx-3 p-5">
+        <div class="kalam font-bold text-[26px]">Próximamente…</div>
+        <p class="m-0 kalam text-lg">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Esta hoja todavía está en blanco.{% endif %}</p>
+    </div>
+    <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6 kalam text-lg">Volver a mis salas</a>
+</section>

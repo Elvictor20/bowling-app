@@ -1,0 +1,8 @@
+<section class="pt-6 space-y-5 text-center">
+    <h1 class="m-0 bangers outline-white text-[60px] leading-none" style="transform:rotate(-3deg)">{{ soon_title | default("Extra") }}</h1>
+    <div class="panel p-5 mx-auto max-w-xs">
+        <div class="bangers text-[30px]">Continuará…</div>
+        <p class="m-0 mt-2 font-semibold">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. El próximo número ya está en la imprenta.{% endif %}</p>
+    </div>
+    <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6">Volver a mis salas</a>
+</section>

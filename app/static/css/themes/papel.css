@@ -1,0 +1,29 @@
+/* Hoja de puntuación: papel cuadriculado, rótulos impresos en rojo y boli azul */
+.theme-papel {
+  --bg: #FBFBF8; --surface: #FFFFFF; --surface-2: #F4F6FA; --border: #C9CED8; --text: #2E3440; --text-2: #3B4250; --muted: #5B6170; --faint: #6A707C;
+  --primary: #1D4ED8; --on-primary: #FFFFFF; --primary-text: #1D4ED8; --primary-soft: rgba(29,78,216,.12); --accent: #C8332B;
+  --radius: 6px; --radius-lg: 8px; --radius-btn: 6px; --radius-chip: 6px; --font-body: 'Barlow Semi Condensed', system-ui, sans-serif; --font-display: 'Kalam', cursive;
+  --shadow: 0 8px 18px rgba(0,0,0,.10); --scrim: rgba(46,52,64,.4); --error: #b4231c; --ok: #1c6b37;
+}
+body.theme-papel { background-image: linear-gradient(rgba(70,130,200,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(70,130,200,.13) 1px, transparent 1px); background-size: 20px 20px; }
+.theme-papel h1, .theme-papel h2 { color: #1D4ED8; font-weight: 700; }
+.theme-papel .kalam { font-family: 'Kalam', cursive; }
+.theme-papel .red { color: #C8332B; }
+.theme-papel .postit { background: #FFF27A; transform: rotate(-1.5deg); box-shadow: 0 6px 12px rgba(0,0,0,.12); position: relative; }
+.theme-papel .postit::before { content: ""; position: absolute; left: 50%; top: -10px; width: 80px; height: 20px; margin-left: -40px; background: rgba(255,255,255,.65); transform: rotate(2deg); }
+.theme-papel .marker { background: rgba(255,236,61,.85); padding: 0 4px; }
+.theme-papel .bc-chip { border: 1.5px solid #9AA0AA; background: #fff; color: #2E3440; }
+.theme-papel .bc-chip.is-on { background: #2E3440; border-color: #2E3440; color: #fff; }
+.theme-papel .bc-tab.is-on { color: #C8332B; border-color: #C8332B; }
+.theme-papel .bc-auth-title { color: #1D4ED8; }
+.theme-papel .bc-hgame { border: 1.5px solid #E3A7A2; border-radius: 4px; background: rgba(255,255,255,.9); }
+.theme-papel .bc-hgame-date { font-family: 'Kalam', cursive; color: #1D4ED8; font-size: 19px; }
+.theme-papel .bc-hrow-name, .theme-papel .bc-hrow-score { font-family: 'Kalam', cursive; color: #1D4ED8; font-size: 17px; }
+.theme-papel .bc-hrow.is-first .bc-hrow-name { background: rgba(255,236,61,.85); padding: 0 4px; }
+.theme-papel .bc-hgame-mode { color: #C8332B; }
+.theme-papel .ach-item { border: 1.5px solid #E3A7A2; border-radius: 4px; background: rgba(255,255,255,.9); }
+.theme-papel .ach-item.is-unlocked .ach-title { text-decoration: line-through; text-decoration-color: #1D4ED8; text-decoration-thickness: 2px; }
+.theme-papel .ach-title { font-family: 'Kalam', cursive; font-size: 18px; color: #1D4ED8; }
+.theme-papel .bc-frames th { color: #C8332B; border-color: #C8332B; background: #fff; }
+.theme-papel .bc-frames td, .theme-papel .bc-frames-rolls { border-color: #E3A7A2; }
+.theme-papel .bc-frames-rolls, .theme-papel .bc-frames-total { font-family: 'Kalam', cursive; color: #1D4ED8; }

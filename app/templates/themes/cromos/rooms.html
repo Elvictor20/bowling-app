@@ -1,0 +1,21 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between pt-2">
+        <div><h1 class="m-0 text-[36px] leading-none">Mis salas</h1>
+            <p class="text-[13px] mt-1.5 mb-0" style="color:#8D9BB3" x-show="!loading" x-text="rooms.length + (rooms.length === 1 ? ' colección' : ' colecciones')"></p></div>
+        <button @click="showModal = true" class="bc-btn-solid">Nueva sala</button>
+    </div>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#8D9BB3">Abriendo sobres…</p>
+    <div class="grid grid-cols-2 gap-3" x-show="!loading" x-cloak>
+        <template x-for="(room, i) in rooms" :key="room.id">
+            <a :href="`/rooms/${room.id}`" class="card-cut-sm no-underline p-4 h-40 flex flex-col justify-between" :class="['card-gold','card-silver','card-bronze'][i % 3]">
+                <div class="anton text-[44px] leading-none opacity-80" x-text="room.name.charAt(0).toUpperCase()"></div>
+                <div>
+                    <div class="anton text-[20px] leading-tight break-words" x-text="room.name"></div>
+                    <div class="text-[11px] font-semibold" x-text="'Desde el ' + new Date(room.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })"></div>
+                </div>
+            </a>
+        </template>
+    </div>
+    <p x-show="!loading && rooms.length === 0" x-cloak class="bc-empty">Aún no tienes ninguna colección. Crea una sala y empieza a repartir cromos.</p>
+    {% include "partials/rooms_modal.html" %}
+</div>

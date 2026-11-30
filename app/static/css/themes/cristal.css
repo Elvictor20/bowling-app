@@ -1,0 +1,20 @@
+/* Bola y cristal: cristal esmerilado sobre una bola de resina veteada */
+.theme-cristal {
+  --bg: #0B1030; --surface: rgba(255,255,255,.10); --surface-2: rgba(255,255,255,.08); --border: rgba(255,255,255,.22); --text: #FFFFFF; --text-2: #E6E8FA; --muted: #C9CDEE; --faint: #A9AEDB;
+  --primary: #FFFFFF; --on-primary: #1B1446; --primary-text: #BFF4F8; --primary-soft: rgba(191,244,248,.18); --accent: #0FA3B1;
+  --radius: 16px; --radius-lg: 24px; --font-body: 'Manrope', system-ui, sans-serif; --font-display: 'Manrope', system-ui, sans-serif;
+  --shadow: 0 20px 50px rgba(0,0,0,.45); --scrim: rgba(8,10,35,.55); --error: #ffb4c4; --ok: #a7f3d0;
+}
+body.theme-cristal { background-image: radial-gradient(60% 40% at 15% 10%, #6A2BD9 0%, transparent 70%), radial-gradient(55% 35% at 95% 30%, #0FA3B1 0%, transparent 70%), radial-gradient(70% 45% at 30% 78%, #C2357E 0%, transparent 70%), radial-gradient(60% 40% at 100% 98%, #3B1C8C 0%, transparent 70%); background-attachment: fixed; }
+.theme-cristal .bg-surface, .theme-cristal .glass, .theme-cristal .bc-card, .theme-cristal .bc-menu-panel, .theme-cristal .bc-auth-card, .theme-cristal .ach-toast {
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.theme-cristal .glass { background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.24); }
+.theme-cristal .bc-menu-panel, .theme-cristal .ach-toast { background: rgba(30,26,80,.72); }
+.theme-cristal select option { color: #1B1446; }
+.theme-cristal .ball { position: relative; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0 6%, rgba(255,255,255,0) 22%), conic-gradient(from 40deg at 55% 60%, #2A0F6B, #0FA3B1, #6A2BD9, #E8458B, #2A0F6B, #0FA3B1, #2A0F6B); box-shadow: inset -18px -22px 40px rgba(0,0,0,.55), 0 18px 40px rgba(0,0,0,.45); }
+.theme-cristal .ball i { position: absolute; border-radius: 50%; background: #070A1F; box-shadow: inset 2px 3px 4px rgba(255,255,255,.25); }
+.theme-cristal .bc-chip.is-on { background: rgba(15,163,177,.35); border-color: #BFF4F8; color: #fff; }
+.theme-cristal .bc-hgame, .theme-cristal .ach-item, .theme-cristal .ach-filter, .theme-cristal .bc-sheet, .theme-cristal .bc-empty { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.theme-cristal .bc-sheet { background: rgba(30,26,80,.85); }
+.theme-cristal .ach-filter button.is-on { color: #1B1446; }
+.theme-cristal .bc-hrow.is-first .bc-hrow-rank { color: #fff; }

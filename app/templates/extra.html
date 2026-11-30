@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Extra · BowlingClub{% endblock %}
+{% block content %}
+<div class="bc-page bc-extra" x-data x-init="checkAuth()">
+    {% include ["themes/" ~ theme ~ "/extra.html", "themes/clasico/extra.html"] %}
+</div>
+{% endblock %}

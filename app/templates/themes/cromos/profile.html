@@ -1,0 +1,24 @@
+<p x-show="loading" class="text-center py-10 animate-pulse" style="color:#8D9BB3">Imprimiendo tu cromo…</p>
+<article x-show="!loading && user" x-cloak class="card-gold card-cut mx-auto max-w-[300px] p-5 text-center" style="aspect-ratio: 3/4">
+    <div class="flex justify-between items-start">
+        <div class="text-left"><div class="anton text-[44px] leading-none" x-text="user?.total_strikes"></div><div class="text-xs font-bold">plenos</div></div>
+        {{ mark("cromos", 30, "p") | replace('url(#bcGop)', '#2A1E05') }}
+    </div>
+    <div class="w-28 h-28 mx-auto mt-2 rounded-full flex items-center justify-center anton text-[56px]" style="background:#2A1E05;color:#F7E2A0;box-shadow:0 0 0 5px rgba(255,255,255,.45)" x-text="user?.full_name?.charAt(0).toUpperCase()"></div>
+    <h1 class="m-0 mt-3 text-[30px] leading-none" x-text="user?.full_name"></h1>
+    <p class="m-0 text-xs font-bold" x-text="user?.nicknames?.length ? user.nicknames[user.nicknames.length - 1] : '@' + (user?.username || '')"></p>
+    <div class="grid grid-cols-2 gap-2 mt-3" style="border-top:1.5px solid rgba(42,30,5,.35);padding-top:10px">
+        <div><div class="anton text-[24px]" x-text="user?.total_score"></div><div class="text-[11px] font-bold">puntos</div></div>
+        <div><div class="anton text-[24px]" x-text="user?.total_spares"></div><div class="text-[11px] font-bold">semiplenos</div></div>
+    </div>
+</article>
+<section x-show="!loading && user?.nicknames?.length" x-cloak>
+    <h2 class="text-[20px] m-0 mb-2">Motes</h2>
+    <div class="flex flex-wrap gap-2"><template x-for="nick in user?.nicknames"><span class="px-3 py-1 rounded-lg text-sm font-semibold" style="background:#18233A;border:1px solid #2B3A57" x-text="nick"></span></template></div>
+</section>
+<a href="/profile/achievements" x-show="!loading && ach" x-cloak class="block rounded-[16px] p-4 no-underline" style="background:#18233A;border:1px solid #2B3A57;color:#EEF2F8">
+    <div class="flex justify-between items-baseline"><span class="anton text-[22px]">Álbum de logros</span><span class="text-sm" style="color:#F1D27A">Ver ›</span></div>
+    <div class="text-sm mt-1" style="color:#B7C2D6"><b x-text="ach?.unlocked"></b> de <span x-text="ach?.total"></span> cromos</div>
+    <div class="h-2 rounded mt-2 overflow-hidden" style="background:#0E1726"><div class="h-full card-gold" :style="ach ? `width:${ach.unlocked / ach.total * 100}%` : ''"></div></div>
+    <div class="flex gap-2 mt-3"><template x-for="a in recentAchievements()" :key="a.id"><div class="w-11 h-14 card-cut-sm flex items-center justify-center text-2xl" :class="a.level >= 3 ? 'card-gold' : (a.level === 2 ? 'card-silver' : 'card-bronze')" :title="a.title" x-text="a.icon"></div></template></div>
+</a>

@@ -1,180 +1,19 @@
+{% from "macros/brand.html" import mark %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="{{ 'dark' if theme_meta.dark else 'light' }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Web instalable (pantalla de inicio) y notificaciones -->
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#0b0c10">
-    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
-    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="BowlingClub">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <script src="/static/js/pwa.js"></script>
-    <title>Bolos Manager</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+{% include "partials/head.html" %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class', // Force dark mode basically
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#8b5cf6', // purple-500
-                        primaryHover: '#7c3aed', // purple-600
-                        surface: '#1c1e26',
-                        background: '#0b0c10',
-                        success: '#22c55e',
-                    }
-                }
-            }
-        }
-        
-        function getAuthToken() {
-            return localStorage.getItem('token');
-        }
-
-        function checkAuth(requireAuth = true) {
-            const token = getAuthToken();
-            if (requireAuth && !token) {
-                window.location.href = '/';
-            } else if (!requireAuth && token) {
-                window.location.href = '/rooms';
-            } else if (token) {
-                setTimeout(checkNewAchievements, 500);
-                refreshPushSubscription();
-            }
-        }
-
-        // Si este navegador ya tenía las notificaciones activadas, se recuerda al servidor (una vez al día)
-        function refreshPushSubscription() {
-            try {
-                const last = +localStorage.getItem('pushRefreshedAt') || 0;
-                if (!window.BowlingPush || Date.now() - last < 24 * 3600 * 1000) return;
-                localStorage.setItem('pushRefreshedAt', Date.now());
-                BowlingPush.refresh();
-            } catch (e) { /* sin almacenamiento */ }
-        }
-
-        // ---- Avisos de logros (estilo Steam) ----
-        const ACH_TIER_COLORS = { 1: '#cd7f32', 2: '#c0c0c0', 3: '#ffd700' };
-        const ACH_LEVELS = { 1: 'Bronce', 2: 'Plata', 3: 'Oro' };
-        window.__achQueue = window.__achQueue || [];
-
-        function showAchievementToasts(list) {
-            if (!list || !list.length) return;
-            window.__achQueue.push(...list);
-            if (!window.__achShowing) nextAchievementToast();
-        }
-
-        function nextAchievementToast() {
-            const n = window.__achQueue.shift();
-            if (!n) { window.__achShowing = false; return; }
-            window.__achShowing = true;
-            const el = document.createElement('a');
-            el.className = 'ach-toast';
-            el.href = '/profile/achievements';
-            const tile = document.createElement('div');
-            tile.className = 'ach-toast-icon';
-            tile.textContent = n.icon;
-            if (n.max_level > 1) tile.style.borderColor = ACH_TIER_COLORS[n.level];
-            const text = document.createElement('div');
-            text.className = 'ach-toast-text';
-            const head = document.createElement('div');
-            head.className = 'ach-toast-head';
-            head.textContent = '¡Logro desbloqueado!';
-            const title = document.createElement('div');
-            title.className = 'ach-toast-title';
-            title.textContent = n.title;
-            const sub = document.createElement('div');
-            sub.className = 'ach-toast-sub';
-            sub.textContent = [n.full_name, n.max_level > 1 ? 'Nivel ' + ACH_LEVELS[n.level].toLowerCase() : null].filter(Boolean).join(' · ');
-            text.append(head, title);
-            if (sub.textContent) text.append(sub);
-            el.append(tile, text);
-            document.body.appendChild(el);
-            requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-            setTimeout(() => {
-                el.classList.remove('show');
-                setTimeout(() => { el.remove(); nextAchievementToast(); }, 350);
-            }, 3800);
-        }
-
-        async function checkNewAchievements() {
-            // Logros de una partida que se acaba de guardar en la página anterior
-            let pending = null;
-            try {
-                const saved = sessionStorage.getItem('pendingAchToasts');
-                sessionStorage.removeItem('pendingAchToasts');
-                pending = saved ? JSON.parse(saved) : [];
-            } catch (e) { /* sin sessionStorage: se usa la copia en memoria */ }
-            if (pending === null) pending = window.__pendingAchToasts || [];
-            window.__pendingAchToasts = [];
-            showAchievementToasts(pending);
-            // Logros conseguidos en partidas que ha apuntado otra persona
-            if (window.__achCheckedAt && Date.now() - window.__achCheckedAt < 15000) return;
-            window.__achCheckedAt = Date.now();
-            try {
-                const res = await fetch('/api/users/me/achievements/unseen', { headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
-                if (res.ok) showAchievementToasts(await res.json());
-            } catch (e) { console.error(e); }
-        }
-
-        async function logout() {
-            try { if (window.BowlingPush) await BowlingPush.forget(); } catch (e) { /* sin red */ }
-            localStorage.removeItem('token');
-            localStorage.removeItem('pushRefreshedAt');
-            window.location.href = '/';
-        }
-    </script>
-    <style>
-        .ach-toast { position: fixed; z-index: 80; left: 50%; bottom: 84px; width: min(360px, calc(100vw - 24px));
-            transform: translate(-50%, 24px); opacity: 0; transition: transform .35s ease, opacity .35s ease;
-            display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; text-decoration: none;
-            background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%); border: 1px solid #66c0f455; border-radius: 6px;
-            box-shadow: 0 10px 30px #000a, inset 0 1px 0 #ffffff14; }
-        .ach-toast.show { transform: translate(-50%, 0); opacity: 1; }
-        .ach-toast-icon { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center;
-            font-size: 30px; background: #0e141b; border: 2px solid #66c0f4; border-radius: 4px; }
-        .ach-toast-text { min-width: 0; font-family: system-ui, -apple-system, sans-serif; }
-        .ach-toast-head { color: #66c0f4; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-        .ach-toast-title { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ach-toast-sub { color: #8f98a0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        @media (min-width: 640px) { .ach-toast { left: auto; right: 20px; transform: translate(0, 24px); } .ach-toast.show { transform: translate(0, 0); } }
-    </style>
+    <title>{% block title %}BowlingClub{% endblock %}</title>
 </head>
-<body class="bg-background text-gray-100 min-h-screen pb-20 font-sans selection:bg-primary selection:text-white">
-    
-    <!-- Header (Optional top branding on mobile) -->
-    <header class="p-4 flex justify-between items-center bg-background sticky top-0 z-40 bg-opacity-90 backdrop-blur-sm border-b border-gray-800">
-        <a href="/rooms" class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-primary">🎳 BowlingClub</a>
-        <button onclick="logout()" class="text-gray-400 hover:text-red-400 text-sm font-semibold px-3 py-1 bg-surface rounded-full border border-gray-800">Salir</button>
-    </header>
+<body class="theme-{{ theme }}{{ ' skinned' if theme != 'clasico' }}{{ ' is-light' if not theme_meta.dark }} bg-background text-gray-100 min-h-screen font-sans selection:bg-primary selection:text-white">
+    {% include ["themes/" ~ theme ~ "/header.html", "themes/clasico/header.html"] %}
 
-    <main class="w-full max-w-lg mx-auto p-4 flex-col gap-6">
+    <main class="bc-main w-full max-w-lg mx-auto px-4 pt-4">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Bottom Navigation for Mobile-First -->
-    <nav class="fixed bottom-0 w-full bg-surface border-t border-gray-800 pb-safe z-50">
-        <div class="flex justify-around items-center max-w-lg mx-auto p-2">
-            <a href="/rooms" class="flex flex-col items-center p-2 text-gray-400 hover:text-primary transition-colors focus:text-primary">
-                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                <span class="text-[10px] font-semibold uppercase tracking-wider">Salas</span>
-            </a>
-            <a href="/profile" class="flex flex-col items-center p-2 text-gray-400 hover:text-primary transition-colors focus:text-primary">
-                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                <span class="text-[10px] font-semibold uppercase tracking-wider">Perfil</span>
-            </a>
-        </div>
-    </nav>
-    
-    <script>
-        // Force dark mode
-        document.documentElement.classList.add('dark');
-    </script>
+    {% include ["themes/" ~ theme ~ "/nav.html", "themes/clasico/nav.html"] %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

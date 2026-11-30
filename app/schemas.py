@@ -214,6 +214,7 @@ class LeaderboardEntry(BaseModel):
     total_strikes: int
     total_spares: int
     wins: int
+    nickname: Optional[str] = None   # el último mote que le han puesto
 
 class PlayerStatEntry(BaseModel):
     user_id: int
@@ -261,3 +262,15 @@ class ScheduledGameOut(BaseModel):
     note: Optional[str] = None
     created_by: Optional[str] = None     # nombre de quien la fijó
     updated_at: UTCDateTime
+
+
+class ThemeChoice(BaseModel):
+    theme: str
+
+    @field_validator("theme")
+    @classmethod
+    def known_theme(cls, v):
+        from .themes import valid
+        if not valid(v):
+            raise ValueError("Ese estilo no existe")
+        return v

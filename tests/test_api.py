@@ -888,3 +888,68 @@ def test_scheduled_game_reminder_replaces_the_weekly_one(pushes):
     finally:
         db.close()
     assert [p["body"] for p in _to(pushes, "b")] == ["Media · a las 19:00 en Bolera. ¡Nos vemos en la bolera!"]
+
+
+# ---------- estilos ----------
+from app import themes as themes_mod
+
+
+def test_theme_is_saved_in_the_account_and_sets_the_cookie():
+    _register("estilo")
+    h = _login("estilo@test.com")
+    res = client.get("/api/users/me/theme", headers=h)
+    assert res.json()["theme"] == "clasico" and len(res.json()["themes"]) == len(themes_mod.THEMES)
+    res = client.put("/api/users/me/theme", headers=h, json={"theme": "comic"})
+    assert res.status_code == 200 and res.json()["theme"] == "comic"
+    assert "bc_theme=comic" in res.headers.get("set-cookie", "")
+    assert client.get("/api/users/me/theme", headers=h).json()["theme"] == "comic"
+    assert client.put("/api/users/me/theme", headers=h, json={"theme": "inventado"}).status_code == 422
+    assert client.get("/api/users/me/theme").status_code == 401
+
+
+@pytest.mark.parametrize("theme_id", list(themes_mod.THEMES))
+def test_every_page_renders_in_every_theme(theme_id):
+    client.cookies.set("bc_theme", theme_id)
+    try:
+        for url in ["/", "/register", "/forgot-password", "/reset-password?token=x", "/rooms", "/rooms/1",
+                    "/rooms/1/games/new", "/profile", "/profile/achievements", "/players/2/achievements", "/extra", "/billar"]:
+            res = client.get(url)
+            assert res.status_code == 200, (theme_id, url)
+            assert f"theme-{theme_id}" in res.text and f"/static/css/themes/{theme_id}.css" in res.text, (theme_id, url)
+            assert "BowlingClub" in res.text
+    finally:
+        client.cookies.clear()
+
+
+def test_unknown_theme_cookie_falls_back_to_classic():
+    client.cookies.set("bc_theme", "<script>")
+    try:
+        res = client.get("/rooms")
+        assert "theme-clasico" in res.text and "<script>.css" not in res.text
+    finally:
+        client.cookies.clear()
+
+
+def test_leaderboard_includes_the_latest_nickname():
+    room_id, ha = _setup_room_with_two_players()
+    _play(room_id, ha, [{"user_id": 2, "score": 120, "nickname": "Primero"}])
+    _play(room_id, ha, [{"user_id": 2, "score": 130, "nickname": "Segundo"}])
+    lb = {e["user_id"]: e for e in client.get(f"/api/rooms/{room_id}/leaderboard", headers=ha).json()}
+    assert lb[2]["nickname"] == "Segundo" and lb[1]["nickname"] is None
+
+
+@pytest.mark.parametrize("theme_id", list(themes_mod.THEMES))
+def test_bottom_bar_has_billar_and_extra_around_the_plus(theme_id):
+    client.cookies.set("bc_theme", theme_id)
+    try:
+        html = client.get("/rooms").text
+        nav = html[html.rindex("<nav"):]
+        order = [nav.index(h) for h in ('href="/rooms"', 'href="/billar"', 'href="/rooms?nueva=1"', 'href="/extra"', 'href="/profile"')]
+        assert order == sorted(order), theme_id
+        for label in ("Billar", "Extra"):
+            assert f">{label}</a>" in nav or f">{label}</span>" in nav or f"{label}\n" in nav, (theme_id, label)
+        assert 'href="/extra" role="menuitem"' not in html          # ya no está en el menú del avatar
+        billar = client.get("/billar").text
+        assert "Billar" in billar and "el billar llegará pronto" in billar
+    finally:
+        client.cookies.clear()

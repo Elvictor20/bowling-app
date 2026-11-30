@@ -169,6 +169,7 @@ def get_room_leaderboard(room_id: int, by: Literal["average", "strikes", "spares
             "total_spares": spares,
             "wins": wins.get(member.id, 0),
             "rank": None,
+            "nickname": max(member.nicknames, key=lambda n: n.id).nickname if member.nicknames else None,
         })
 
     # Orden del top elegido; con el mismo valor se comparte puesto.

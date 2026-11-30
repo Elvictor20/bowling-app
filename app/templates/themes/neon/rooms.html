@@ -1,0 +1,24 @@
+<div class="space-y-5">
+    <div class="flex items-end justify-between pt-2">
+        <div>
+            <h1 class="neon-sign text-[30px] leading-tight m-0">Mis salas</h1>
+            <p class="text-sm mt-1" style="color:#A99BD6" x-show="!loading" x-text="rooms.length + (rooms.length === 1 ? ' sala' : ' salas')"></p>
+        </div>
+        <button @click="showModal = true" class="bc-btn-solid" style="box-shadow:0 0 16px rgba(255,79,216,.5)">Nueva sala</button>
+    </div>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#A99BD6">Encendiendo las luces…</p>
+    <div class="flex flex-col gap-3" x-show="!loading" x-cloak>
+        <template x-for="(room, i) in rooms" :key="room.id">
+            <a :href="`/rooms/${room.id}`" class="flex items-center gap-4 p-4 rounded-[20px] no-underline transition" :class="i % 2 ? 'neon-box' : ''" :style="i % 2 ? '' : 'border:1.5px solid #FF4FD8; background: rgba(255,79,216,.06); box-shadow: 0 0 18px rgba(255,79,216,.22)'">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-extrabold shrink-0" :style="i % 2 ? 'background:#3DF2FF;color:#140A30;box-shadow:0 0 14px rgba(61,242,255,.6)' : 'background:#FF4FD8;color:#140A30;box-shadow:0 0 14px rgba(255,79,216,.6)'" x-text="room.name.charAt(0).toUpperCase()"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-lg font-bold truncate" style="color:#F3EEFF" x-text="room.name"></div>
+                    <div class="text-[13px]" style="color:#A99BD6" x-text="'Desde el ' + new Date(room.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })"></div>
+                </div>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC4F5" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </a>
+        </template>
+        <p x-show="rooms.length === 0" class="bc-empty">Aún no estás en ninguna sala. Crea una y avisa a tu gente.</p>
+    </div>
+    {% include "partials/rooms_modal.html" %}
+</div>

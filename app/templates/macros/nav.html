@@ -1,0 +1,3 @@
+{# El botón «+» central: dentro de una sala apunta una partida; fuera, crea una sala. #}
+{% macro plus_href(room_id) -%}{% if room_id %}/rooms/{{ room_id }}/games/new{% else %}/rooms?nueva=1{% endif %}{%- endmacro %}
+{% macro plus_label(room_id) -%}{% if room_id %}Apuntar partida{% else %}Crear sala{% endif %}{%- endmacro %}

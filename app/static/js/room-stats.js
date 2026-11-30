@@ -3,8 +3,18 @@
  * usa sus datos (games, members, currentUserId, roomName, activeTab) y su colorFor(). Los cálculos
  * están en stats.js (BowlingStats); aquí solo se pintan.
  */
-const CHART_GRID = '#1f2937';
-const CHART_TICKS = '#9ca3af';
+// Colores de las gráficas: los del estilo elegido (variables CSS), o los del Clásico
+function cssVar(name, fallback) {
+  const v = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return v || fallback;
+}
+const CHART = {
+  get grid() { return cssVar('--chart-grid', '#1f2937'); },
+  get ticks() { return cssVar('--chart-ticks', '#9ca3af'); },
+  get tipBg() { return cssVar('--chart-tip', '#111827'); },
+  get tipBorder() { return cssVar('--chart-grid', '#374151'); },
+  get label() { return cssVar('--chart-label-bg', '#1c1e26e6'); },
+};
 // Las gráficas viven fuera de los datos de Alpine: si Alpine las envuelve en proxies, Chart.js falla
 const CHARTS = {};
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -39,7 +49,7 @@ const refLinesPlugin = {
       ctx.beginPath(); ctx.moveTo(chartArea.left, py); ctx.lineTo(chartArea.right, py); ctx.stroke();
       ctx.setLineDash([]); ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'right';
       const tw = ctx.measureText(l.label).width;
-      ctx.fillStyle = '#1c1e26e6'; ctx.fillRect(chartArea.right - tw - 6, py - 15, tw + 6, 13);
+      ctx.fillStyle = CHART.label; ctx.fillRect(chartArea.right - tw - 6, py - 15, tw + 6, 13);
       ctx.fillStyle = l.color; ctx.fillText(l.label, chartArea.right - 3, py - 5);
       ctx.restore();
     });
@@ -186,11 +196,11 @@ function roomStats() {
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: { backgroundColor: '#111827', borderColor: '#374151', borderWidth: 1, padding: 10, cornerRadius: 8 },
+          tooltip: { backgroundColor: CHART.tipBg, borderColor: CHART.tipBorder, titleColor: CHART.ticks, bodyColor: CHART.ticks, borderWidth: 1, padding: 10, cornerRadius: 8 },
         },
         scales: {
-          x: { grid: { color: CHART_GRID }, ticks: { color: CHART_TICKS, maxRotation: 0, autoSkipPadding: 12, font: { size: 10 } } },
-          y: { grid: { color: CHART_GRID }, ticks: { color: CHART_TICKS, font: { size: 10 } } },
+          x: { grid: { color: CHART.grid }, ticks: { color: CHART.ticks, maxRotation: 0, autoSkipPadding: 12, font: { size: 10 } } },
+          y: { grid: { color: CHART.grid }, ticks: { color: CHART.ticks, font: { size: 10 } } },
         },
         ...extra,
       };
@@ -322,7 +332,7 @@ function roomStats() {
                 ] },
         options: this.baseOptions({
           indexAxis: 'y',
-          plugins: { ...this.baseOptions().plugins, legend: { display: true, labels: { color: CHART_TICKS, boxWidth: 10, font: { size: 11 } } } },
+          plugins: { ...this.baseOptions().plugins, legend: { display: true, labels: { color: CHART.ticks, boxWidth: 10, font: { size: 11 } } } },
           scales: { x: { ...this.baseOptions().scales.x, beginAtZero: true }, y: { ...this.baseOptions().scales.y, grid: { display: false } } },
         }),
       });

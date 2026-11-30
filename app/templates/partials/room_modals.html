@@ -1,0 +1,150 @@
+{# Paneles de la sala comunes a todos los estilos: permisos, próxima partida, recordatorio e invitar #}
+    <!-- Permisos de un miembro (propietario): panel que sube desde abajo -->
+    <div x-show="memberMenu" x-cloak x-transition.opacity @click.self="memberMenu = null"
+        class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center">
+        <div class="bg-surface w-full max-w-lg sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-gray-700 p-5 pb-8 sm:pb-5 space-y-4">
+            <div class="w-10 h-1 bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+            <div class="flex items-center gap-3" x-show="memberMenu">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-lg shrink-0"
+                    :style="memberMenu && avatarStyle(memberMenu.user_id)" x-text="memberMenu && memberMenu.full_name.charAt(0).toUpperCase()"></div>
+                <div class="min-w-0">
+                    <div class="font-bold text-gray-100 truncate" x-text="memberMenu && memberMenu.full_name"></div>
+                    <div class="text-xs text-gray-400" x-text="memberMenu && 'Ahora: ' + getRoleName(memberMenu.user_id)"></div>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <template x-for="r in [['EDITOR', 'Editor', 'Puede apuntar partidas'], ['VIEWER', 'Lector', 'Solo puede ver la sala']]" :key="r[0]">
+                    <button @click="changeRole(memberMenu.user_id, r[0]).then(() => memberMenu = null)"
+                        class="w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left transition"
+                        :class="memberMenu && roleOf(memberMenu.user_id) === r[0] ? 'border-primary bg-purple-600/15' : 'border-gray-700 bg-background hover:border-gray-500'">
+                        <span class="flex-1">
+                            <span class="block font-semibold text-gray-100" x-text="r[1]"></span>
+                            <span class="block text-xs text-gray-400" x-text="r[2]"></span>
+                        </span>
+                        <span x-show="memberMenu && roleOf(memberMenu.user_id) === r[0]" class="text-primary font-bold">✓</span>
+                    </button>
+                </template>
+            </div>
+            <button @click="memberMenu = null" class="w-full py-3 rounded-full border border-gray-700 text-gray-300 font-semibold">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Fijar la próxima partida (propietario y editores): panel que sube desde abajo -->
+    <div x-show="showScheduleModal" x-cloak x-transition.opacity @click.self="showScheduleModal = false"
+        class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center">
+        <div class="bg-surface w-full max-w-lg sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-gray-700 p-5 pb-8 sm:pb-5 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="w-10 h-1 bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+
+            <!-- Formulario -->
+            <template x-if="!scheduleDone">
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-100" x-text="nextGame ? 'Cambiar la partida' : 'Próxima partida'"></h3>
+                        <p class="text-xs text-gray-400 mt-1">Al guardar se avisa con una notificación a todos los de la sala.</p>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-semibold text-gray-400 mb-1.5">Día</span>
+                        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1">
+                            <template x-for="d in dayOptions()" :key="d.value">
+                                <button type="button" @click="scheduleForm.date = d.value"
+                                    class="shrink-0 w-14 py-2 rounded-xl border text-center transition"
+                                    :class="scheduleForm.date === d.value ? 'bg-primary border-primary text-white' : 'bg-background border-gray-700 text-gray-300'">
+                                    <span class="block text-[10px] font-semibold uppercase" x-text="d.top"></span>
+                                    <span class="block text-lg font-black leading-tight" x-text="d.day"></span>
+                                </button>
+                            </template>
+                        </div>
+                        <label class="flex items-center gap-2 mt-2 text-xs text-gray-400">
+                            <span>Otro día:</span>
+                            <input type="date" x-model="scheduleForm.date" :min="dayOptions()[0].value"
+                                class="flex-1 p-2 bg-background rounded-lg border border-gray-700 text-gray-100 text-base">
+                        </label>
+                    </div>
+                    <label class="block">
+                        <span class="block text-xs font-semibold text-gray-400 mb-1">Hora</span>
+                        <input type="time" x-model="scheduleForm.time"
+                            class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base">
+                    </label>
+                    <label class="block">
+                        <span class="block text-xs font-semibold text-gray-400 mb-1">Sitio <span class="font-normal">(opcional)</span></span>
+                        <input type="text" x-model="scheduleForm.place" maxlength="80" placeholder="La bolera de siempre"
+                            class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base">
+                    </label>
+                    <label class="block">
+                        <span class="block text-xs font-semibold text-gray-400 mb-1">Nota <span class="font-normal">(opcional)</span></span>
+                        <input type="text" x-model="scheduleForm.note" maxlength="200" placeholder="Ej.: reservo yo la pista"
+                            class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base">
+                    </label>
+                    <p x-show="scheduleError" class="text-sm text-red-400" x-text="scheduleError"></p>
+                    <div class="flex gap-3">
+                        <button @click="showScheduleModal = false" class="flex-1 py-3 rounded-full border border-gray-700 text-gray-300 font-semibold">Cancelar</button>
+                        <button @click="saveSchedule()" :disabled="scheduling || !scheduleForm.date || !scheduleForm.time"
+                            class="flex-1 py-3 rounded-full bg-primary text-white font-bold disabled:opacity-50"
+                            x-text="scheduling ? 'Guardando…' : (nextGame ? 'Guardar y avisar' : 'Fijar y avisar')"></button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Hecho -->
+            <template x-if="scheduleDone">
+                <div class="space-y-4 text-center py-2">
+                    <div class="text-5xl">🎳</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-100" x-text="nextGame && 'Bolos ' + whenLabel(nextGame.starts_at).toLowerCase()"></h3>
+                        <p class="text-sm text-gray-400 mt-1">Hemos avisado a los de la sala que tienen las notificaciones activadas.</p>
+                    </div>
+                    <button @click="shareWhatsApp()"
+                        class="w-full py-3 rounded-full bg-green-600 hover:bg-green-500 text-white font-bold flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.2-.5-.3z"/></svg>
+                        Avisar en el grupo de WhatsApp
+                    </button>
+                    <button @click="showScheduleModal = false" class="w-full py-3 rounded-full border border-gray-700 text-gray-300 font-semibold">Listo</button>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Modal Recordatorio (propietario) -->
+    <div x-show="showReminderModal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" x-cloak @click.self="showReminderModal = false">
+        <div class="bg-surface rounded-2xl border border-gray-700 p-6 w-full max-w-sm space-y-4">
+            <div>
+                <h3 class="text-lg font-bold text-gray-100">Día de bolos</h3>
+                <p class="text-xs text-gray-400 mt-1">Ese día, 2 horas antes, los miembros de la sala que tengan las notificaciones activadas recibirán un recordatorio.</p>
+            </div>
+            <label class="block">
+                <span class="block text-xs font-semibold text-gray-400 mb-1">Día</span>
+                <select x-model="reminderForm.weekday" class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base">
+                    <option value="">Sin día fijo</option>
+                    <template x-for="(d, i) in WEEKDAYS" :key="i"><option :value="i" x-text="d"></option></template>
+                </select>
+            </label>
+            <label class="block" x-show="reminderForm.weekday !== ''">
+                <span class="block text-xs font-semibold text-gray-400 mb-1">Hora de la quedada</span>
+                <input type="time" x-model="reminderForm.time" class="w-full p-3 bg-background rounded-xl border border-gray-700 text-gray-100 text-base">
+            </label>
+            <div class="flex gap-3">
+                <button @click="showReminderModal = false" class="flex-1 py-2.5 rounded-full border border-gray-700 text-gray-300 font-semibold">Cancelar</button>
+                <button @click="saveReminder()" class="flex-1 py-2.5 rounded-full bg-primary text-white font-bold">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Invitar -->
+    <div x-show="showInviteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        x-cloak>
+        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-sm">
+            <h3 class="text-lg font-bold mb-4">Añadir Jugador</h3>
+            <div x-show="inviteError" class="bg-red-100 text-red-700 p-2 text-sm rounded mb-4" x-text="inviteError">
+            </div>
+            <input x-model="inviteUsername" type="text" placeholder="Nombre de usuario"
+                class="w-full p-2 mb-4 rounded border dark:bg-gray-700 dark:border-gray-600 outline-none focus:ring-2 focus:ring-primary">
+            <div class="flex justify-end space-x-2">
+                <button @click="showInviteModal = false"
+                    class="px-4 py-2 text-gray-500 hover:text-gray-700">Cancelar</button>
+                <button @click="inviteUser" :disabled="!inviteUsername || inviting"
+                    class="px-4 py-2 bg-primary text-white rounded hover:bg-blue-600 disabled:opacity-50">
+                    Añadir
+                </button>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,22 @@
+/* Cromos: cada jugador es una carta; oro, plata y bronce para el podio */
+.theme-cromos {
+  --bg: #0E1726; --surface: #18233A; --surface-2: #1F2C47; --border: #2B3A57; --text: #EEF2F8; --text-2: #B7C2D6; --muted: #9AA7BE; --faint: #8D9BB3;
+  --primary: #F1D27A; --on-primary: #1A1406; --primary-text: #F1D27A; --primary-soft: rgba(241,210,122,.16); --accent: #F1D27A;
+  --radius: 12px; --radius-lg: 16px; --radius-btn: 12px; --font-body: 'Archivo', system-ui, sans-serif; --font-display: 'Anton', 'Archivo', sans-serif;
+  --shadow: 0 18px 40px rgba(0,0,0,.5); --scrim: rgba(6,10,20,.75); --error: #ff9b9b; --ok: #9be7b4;
+}
+.theme-cromos h1, .theme-cromos h2, .theme-cromos h3 { font-weight: 400; letter-spacing: .3px; }
+.theme-cromos .card-gold { color: #2A1E05; background: linear-gradient(135deg, #FBEBB5 0%, #D6AE52 38%, #F7E2A0 55%, #B8892F 100%); }
+.theme-cromos .card-silver { color: #1C2330; background: linear-gradient(135deg, #F2F5FA, #AEB8C8 60%, #E4E9F1); }
+.theme-cromos .card-bronze { color: #2A1408; background: linear-gradient(135deg, #F0C29A, #B9763F 60%, #E2A877); }
+.theme-cromos .card-cut { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.theme-cromos .card-cut-sm { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+.theme-cromos .anton { font-family: 'Anton', sans-serif; font-weight: 400; }
+.theme-cromos .bc-chip.is-on { background: #EEF2F8; border-color: #EEF2F8; color: #0E1726; }
+.theme-cromos .ach-toast { border-color: #D6AE52; }
+.theme-cromos .bc-hgame { border-radius: 12px; }
+.theme-cromos .bc-hgame-date { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 19px; letter-spacing: .3px; }
+.theme-cromos .bc-hrow-score { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 18px; }
+.theme-cromos .bc-hrow.is-first .bc-hrow-score { color: #F1D27A; }
+.theme-cromos .ach-item.is-unlocked .ach-tile { background: linear-gradient(135deg, #FBEBB5, #D6AE52 45%, #F7E2A0 60%, #B8892F); }
+.theme-cromos .ach-title { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .3px; }

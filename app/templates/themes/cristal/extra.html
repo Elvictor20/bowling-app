@@ -1,0 +1,6 @@
+<section class="flex flex-col items-center text-center pt-10 gap-5">
+    <div class="ball w-40 h-40"><i style="left:84px;top:40px;width:19px;height:19px"></i><i style="left:110px;top:53px;width:19px;height:19px"></i><i style="left:92px;top:82px;width:23px;height:23px"></i></div>
+    <h1 class="m-0 text-[34px] font-extrabold tracking-tight">{{ soon_title | default("Extra") }}</h1>
+    <p class="glass rounded-[22px] px-5 py-4 m-0 max-w-xs" style="color:#E6E8FA">{% if soon_text %}{{ soon_text }}{% else %}En un futuro habrá algo aquí. Estamos preparando sorpresas para la bolera.{% endif %}</p>
+    <a href="/rooms" class="bc-btn-solid inline-flex items-center px-6">Volver a mis salas</a>
+</section>

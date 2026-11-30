@@ -1,6 +1,6 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
-from .. import models, schemas, auth, database
+from .. import models, schemas, auth, database, themes
 from .auth import require_emails, start_password_reset
 from ..achievements import achievements_payload, notice
 from typing import List
@@ -31,6 +31,33 @@ def get_user_me(current_user: models.User = Depends(auth.get_current_user), db: 
         total_spares=stats.total_spares or 0,
         nicknames=nicknames
     )
+
+def _theme_of(user_id: int, db: Session) -> str:
+    pref = db.get(models.UserPreference, user_id)
+    return pref.theme if pref and themes.valid(pref.theme) else themes.DEFAULT_THEME
+
+
+def _theme_cookie(response: Response, theme_id: str):
+    response.set_cookie(themes.COOKIE, theme_id, max_age=5 * 365 * 24 * 3600, samesite="lax", path="/")
+
+
+@router.get("/me/theme")
+def get_my_theme(response: Response, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Estilo elegido por el usuario y la lista de estilos que hay."""
+    theme_id = _theme_of(current_user.id, db)
+    _theme_cookie(response, theme_id)
+    return {"theme": theme_id, "themes": themes.public_list()}
+
+
+@router.put("/me/theme")
+def put_my_theme(data: schemas.ThemeChoice, response: Response, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    pref = db.get(models.UserPreference, current_user.id) or models.UserPreference(user_id=current_user.id)
+    pref.theme = data.theme
+    db.add(pref)
+    db.commit()
+    _theme_cookie(response, data.theme)
+    return {"theme": data.theme, "themes": themes.public_list()}
+
 
 def achievements_page(user: models.User, db: Session) -> dict:
     items = achievements_payload(user.id, db)

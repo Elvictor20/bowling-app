@@ -1,0 +1,6 @@
+{# Pista de progreso: la bola avanza según «lane_pct» (0-100) #}
+<div class="relative h-3.5">
+    <div class="absolute inset-x-0 top-1.5 h-0.5" style="background:#E2E5EA"></div>
+    <div class="absolute left-0 top-1.5 h-0.5" :style="`width:${ {{ lane_pct }} }%;background:${ {{ lane_hot }} ? '#2B4BFF' : '#9AA0AC'}`"></div>
+    <div class="absolute top-0 w-3.5 h-3.5 rounded-full" :style="`left:calc(${ {{ lane_pct }} }% - 14px);background:${ {{ lane_hot }} ? '#2B4BFF' : '#0E0F14'}`"></div>
+</div>

@@ -1,0 +1,5 @@
+{% set avatar_class = "w-9 h-9 rounded-full border-2 border-[#1D4ED8] bg-transparent text-[#1D4ED8] kalam font-bold text-lg flex items-center justify-center" %}
+<header class="sticky top-0 z-40 px-4 py-2.5 flex justify-between items-center" style="background:#FBFBF8;border-bottom:2px solid #C8332B">
+    <a href="/rooms" class="flex items-center gap-2 no-underline"><span class="flex items-center gap-1.5 kalam font-bold text-[24px]" style="color:#1D4ED8">{{ mark("papel", 28) }}BowlingClub</span><span class="text-xs font-semibold red">hoja de puntuación</span></a>
+    {% include "partials/user_menu.html" %}
+</header>
