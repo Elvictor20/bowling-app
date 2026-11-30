@@ -39,7 +39,7 @@ function gameForm(roomId) {
                 }
                 this.gameScores.push({
                     user_id: member.user.id,
-                    name: member.user.full_name,
+                    name: member.user.username,
                     nickname: '',
                     score: 0,
                     strikes: 0,

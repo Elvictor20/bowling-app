@@ -145,7 +145,7 @@ function roomStats() {
     recentAchievements(page) {
       return page && page.achievements ? page.achievements.filter(a => a.unlocked).sort((x, y) => (x.unlocked_at < y.unlocked_at ? 1 : -1)).slice(0, 6) : [];
     },
-    nameOf(uid) { const m = (this.members || []).find(x => x.user_id === uid); return m ? m.user.full_name : ''; },
+    nameOf(uid) { const m = (this.members || []).find(x => x.user_id === uid); return m ? m.user.username : ''; },
     isVisible(uid) {
       if (this.soloYo) return uid === this.currentUserId;
       return !this.hidden.includes(uid);

@@ -7,10 +7,10 @@
             <div><h1 class="m-0 text-[26px] font-black text-gray-100" x-text="title"></h1><p class="m-0 mt-1 text-[13px] text-gray-400" x-text="playedText"></p></div>
             <section class="rounded-3xl border border-gray-700 px-3.5 py-5" style="background: linear-gradient(135deg, rgba(124,58,237,.30), #1c1e26 55%, rgba(251,191,36,.18))">
                 <div class="grid items-center gap-2 text-center" style="grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)">
-                    <div class="min-w-0"><div class="text-xs font-extrabold bc-ta">Equipo A</div><div class="text-[15px] font-bold text-gray-100 mt-0.5 break-words" x-text="aNames"></div>
+                    <div class="min-w-0"><div class="text-xs font-extrabold bc-ta">Equipo A</div><div class="text-[15px] font-bold text-gray-100 mt-0.5 break-words" x-html="aLinks"></div>
                         <div class="text-[54px] font-black leading-tight" :class="lead === 'A' ? 'bc-ta' : 'text-gray-200'" x-text="d.wins_a"></div><div class="text-xs text-gray-400">victorias</div></div>
                     <div class="px-1"><div class="bc-8ball mx-auto"><span>8</span></div><div class="text-xs text-gray-400 mt-1.5 whitespace-nowrap" x-text="drawsText"></div></div>
-                    <div class="min-w-0"><div class="text-xs font-extrabold bc-tb">Equipo B</div><div class="text-[15px] font-bold text-gray-100 mt-0.5 break-words" x-text="bNames"></div>
+                    <div class="min-w-0"><div class="text-xs font-extrabold bc-tb">Equipo B</div><div class="text-[15px] font-bold text-gray-100 mt-0.5 break-words" x-html="bLinks"></div>
                         <div class="text-[54px] font-black leading-tight" :class="lead === 'B' ? 'bc-tb' : 'text-gray-200'" x-text="d.wins_b"></div><div class="text-xs text-gray-400">victorias</div></div>
                 </div>
                 <div class="mt-3.5 px-3 py-2.5 rounded-2xl text-center text-base font-extrabold text-gray-100" style="background: rgba(0,0,0,.35)" x-text="verdict"></div>

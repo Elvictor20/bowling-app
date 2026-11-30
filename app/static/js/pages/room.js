@@ -79,7 +79,7 @@
             tickerText() {
                 const parts = [];
                 if (this.nextGame) parts.push('Próxima partida: ' + this.whenLabel(this.nextGame.starts_at).toLowerCase() + (this.nextGame.place ? ' en ' + this.nextGame.place : ''));
-                if (this.leader) parts.push(this.leader.full_name + ' lidera con ' + this.valueEs(this.leader));
+                if (this.leader) parts.push(this.leader.username + ' lidera con ' + this.valueEs(this.leader));
                 return parts.join('   ·   ');
             },
             myAch: null,
@@ -226,6 +226,26 @@
             inviteUsername: '',
             inviting: false,
             inviteError: '',
+            inviteResults: [],
+            inviteSearching: false,
+            // Sugerencias mientras escribes, sin los que ya están en la sala
+            inviteSearch() {
+                const q = this.inviteUsername.trim();
+                clearTimeout(this._inviteT);
+                this.inviteError = '';
+                if (q.replace(/^@/, '').length < 2) { this.inviteResults = []; this.inviteSearching = false; return; }
+                this.inviteSearching = true;
+                this._inviteT = setTimeout(async () => {
+                    try {
+                        const res = await fetch('/api/users/search?q=' + encodeURIComponent(q), { headers: { 'Authorization': `Bearer ${getAuthToken()}` } });
+                        const inRoom = new Set(this.members.map(m => m.user_id));
+                        if (res.ok && q === this.inviteUsername.trim()) this.inviteResults = (await res.json()).filter(u => !inRoom.has(u.id));
+                    } catch (e) { this.inviteResults = []; }
+                    this.inviteSearching = false;
+                }, 250);
+            },
+            pickInvite(u) { this.inviteUsername = u.username; this.inviteResults = []; this.inviteUser(); },
+            closeInvite() { this.showInviteModal = false; this.inviteUsername = ''; this.inviteResults = []; this.inviteError = ''; },
             roomName: 'Cargando...',
             async init() {
                 checkAuth();
@@ -338,8 +358,8 @@
                     });
 
                     if (res.ok) {
-                        this.showInviteModal = false;
-                        this.inviteUsername = '';
+                        this.closeInvite();
+                        await this.loadMembers();
                         await this.loadLeaderboard(); // Recargar para ver al nuevo miembro con 0 puntos
                     } else {
                         const data = await res.json();

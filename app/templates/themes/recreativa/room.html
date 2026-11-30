@@ -52,8 +52,8 @@
                 <li class="grid items-baseline gap-2 py-2" style="grid-template-columns: 44px 1fr auto" :class="!entry.games_played && 'opacity-60'">
                     <span class="px text-[11px]" :style="'color:' + (['#E4002B','#FF8A00','#FFC800'][i] || '#3CB043')" x-text="entry.rank ? entry.rank + '.º' : '--'"></span>
                     <span class="min-w-0">
-                        <span class="flex items-center gap-1.5"><span class="block px text-[11px] uppercase truncate" :style="'color:' + (['#E4002B','#FF8A00','#FFC800'][i] || '#3CB043')" x-text="entry.full_name"></span>
-                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" style="color:#9FAAD6" :aria-label="'Permisos de ' + entry.full_name">⚙</button></span>
+                        <span class="flex items-center gap-1.5"><a class="bc-plink block px text-[11px] uppercase truncate" :style="'color:' + (['#E4002B','#FF8A00','#FFC800'][i] || '#3CB043')" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs" style="color:#9FAAD6" :aria-label="'Permisos de ' + entry.username">⚙</button></span>
                         <span class="block text-xs font-semibold mt-1 truncate" style="color:#9FAAD6" x-text="metaFor(entry, true)"></span>
                     </span>
                     <span class="px text-[12px]" :style="'color:' + (['#E4002B','#FF8A00','#FFC800'][i] || '#3CB043')" x-text="valueEs(entry)"></span>

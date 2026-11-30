@@ -7,9 +7,9 @@
             <div><h1 class="m-0 text-[34px] leading-none break-words" x-text="title"></h1><p class="m-0 mt-1 text-[13px]" style="color:#6B5233" x-text="playedText"></p></div>
             <section class="rounded-2xl overflow-hidden" style="background:#13304A;box-shadow:0 3px 0 #0A1C2C">
                 <div class="grid text-center" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-                    <div class="px-3 pt-4 pb-3" style="border-right:2px solid #C8102E"><div class="text-[13px] font-bold break-words" style="color:#E6D3B3" x-text="aNames"></div>
+                    <div class="px-3 pt-4 pb-3" style="border-right:2px solid #C8102E"><div class="text-[13px] font-bold break-words" style="color:#E6D3B3" x-html="aLinks"></div>
                         <div class="text-[64px] leading-none mt-1" style="font-family:var(--font-display);color:#FBF3E4" :style="`font-family:var(--font-display);color:#FBF3E4;${lead === 'B' ? 'opacity:.5' : ''}`" x-text="d.wins_a"></div></div>
-                    <div class="px-3 pt-4 pb-3"><div class="text-[13px] font-bold break-words" style="color:#E6D3B3" x-text="bNames"></div>
+                    <div class="px-3 pt-4 pb-3"><div class="text-[13px] font-bold break-words" style="color:#E6D3B3" x-html="bLinks"></div>
                         <div class="text-[64px] leading-none mt-1" style="font-family:var(--font-display);color:#FBF3E4" :style="`font-family:var(--font-display);color:#FBF3E4;${lead === 'A' ? 'opacity:.5' : ''}`" x-text="d.wins_b"></div></div>
                 </div>
                 <div class="px-3 py-2.5 text-center text-[16px] font-bold" style="background:#C8102E;color:#FBF3E4" x-text="verdict"></div>

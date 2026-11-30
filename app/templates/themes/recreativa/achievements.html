@@ -6,7 +6,7 @@
         <div class="space-y-4">
             <section class="pixel-box p-4">
                 <h1 class="m-0 text-[16px]" style="text-shadow:3px 3px 0 #E4002B">Logros</h1>
-                <p class="m-0 mt-2 text-sm font-semibold" style="color:#C9D2F2" x-text="page.user.full_name"></p>
+                <p class="m-0 mt-2 text-sm font-semibold" style="color:#C9D2F2" x-text="page.user.username"></p>
                 <div class="flex items-center gap-2.5 mt-3">
                     <span class="px text-[9px]" style="color:#3CB043" x-text="'Nv ' + (1 + Math.floor(page.unlocked / 4))"></span>
                     <div class="flex-1 h-[16px] flex" style="border:3px solid #fff"><div  :style="`background:repeating-linear-gradient(90deg,#3CB043 0 8px,#2E8C35 8px 10px);${`width:${page.unlocked / page.total * 100}%`}`"></div></div>

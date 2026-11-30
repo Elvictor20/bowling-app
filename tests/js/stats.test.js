@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const S = require('../../app/static/js/stats.js');
 
 const members = [
-  { user_id: 1, user: { full_name: 'Ana' } },
-  { user_id: 2, user: { full_name: 'Bea' } },
-  { user_id: 3, user: { full_name: 'Carlos' } },
+  { user_id: 1, user: { full_name: 'Ana', username: 'Ana' } },
+  { user_id: 2, user: { full_name: 'Bea', username: 'Bea' } },
+  { user_id: 3, user: { full_name: 'Carlos', username: 'Carlos' } },
 ];
 let nextId = 1;
 // sc: [user_id, score, strikes, spares]

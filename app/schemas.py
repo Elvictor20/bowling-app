@@ -15,6 +15,26 @@ def check_password(v: str) -> str:
         raise ValueError("La contraseña debe tener entre 8 y 128 caracteres")
     return v
 
+USERNAME_RE = re.compile(r"[A-Za-z0-9_.-]{3,30}")
+USERNAME_RULE = "El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo"
+
+
+def check_username(v):
+    if v is not None and not USERNAME_RE.fullmatch(v):
+        raise ValueError(USERNAME_RULE)
+    return v
+
+
+def check_full_name(v):
+    if v is not None and not 1 <= len(v) <= 60:
+        raise ValueError("El nombre debe tener entre 1 y 60 caracteres")
+    return v
+
+
+def strip_text(v):
+    return v.strip() if isinstance(v, str) else v
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     username: str
@@ -22,7 +42,10 @@ class UserCreate(BaseModel):
     full_name: str
     phone_number: Optional[str] = None
 
+    _strip = field_validator("username", "full_name", "phone_number", mode="before")(strip_text)
     _password = field_validator("password")(check_password)
+    _username = field_validator("username")(check_username)
+    _full_name = field_validator("full_name")(check_full_name)
 
 class UserResponse(BaseModel):
     id: int
@@ -34,6 +57,29 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class UserBrief(BaseModel):
+    """Otro jugador dentro de una sala o una partida: sin correo ni teléfono."""
+    id: int
+    username: str
+    full_name: str
+
+    class Config:
+        from_attributes = True
+
+
+class PublicUser(BaseModel):
+    """Lo que cualquiera puede ver de otro jugador: nunca el correo ni el teléfono."""
+    id: int
+    username: str
+    full_name: str
+    created_at: UTCDateTime
+    total_score: int
+    total_strikes: int
+    total_spares: int
+    games_played: int
+    nicknames: List[str]
+
 
 class UserStats(UserResponse):
     total_score: int
@@ -49,24 +95,9 @@ class UserUpdate(BaseModel):
     phone_number: Optional[str] = None
     current_password: Optional[str] = None  # obligatoria solo para cambiar el correo
 
-    @field_validator("full_name", "username", "phone_number")
-    @classmethod
-    def strip_text(cls, v):
-        return v.strip() if isinstance(v, str) else v
-
-    @field_validator("full_name")
-    @classmethod
-    def check_full_name(cls, v):
-        if v is not None and not 1 <= len(v) <= 60:
-            raise ValueError("El nombre debe tener entre 1 y 60 caracteres")
-        return v
-
-    @field_validator("username")
-    @classmethod
-    def check_username(cls, v):
-        if v is not None and not re.fullmatch(r"[A-Za-z0-9_.-]{3,30}", v):
-            raise ValueError("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo")
-        return v
+    _strip = field_validator("full_name", "username", "phone_number", mode="before")(strip_text)
+    _username = field_validator("username")(check_username)
+    _full_name = field_validator("full_name")(check_full_name)
 
 class UserUpdateResponse(UserResponse):
     access_token: str  # el token va ligado al usuario, así que se renueva al guardar
@@ -112,6 +143,7 @@ class AchievementsPage(BaseModel):
 class AchievementNotice(BaseModel):
     user_id: int
     full_name: Optional[str] = None
+    username: Optional[str] = None
     id: str
     icon: str
     title: str
@@ -152,7 +184,7 @@ class RoomMemberResponse(BaseModel):
     room_id: int
     user_id: int
     role: RoleEnum
-    user: UserResponse
+    user: UserBrief
 
     class Config:
         from_attributes = True
@@ -187,7 +219,7 @@ class GameScoreResponse(BaseModel):
     strikes: int
     spares: int
     frames_data: Optional[Any] = None
-    user: Optional[UserResponse] = None
+    user: Optional[UserBrief] = None
 
     class Config:
         from_attributes = True
@@ -208,6 +240,7 @@ class LeaderboardEntry(BaseModel):
     rank: Optional[int] = None  # None si aún no ha jugado ninguna partida
     user_id: int
     full_name: str
+    username: str
     games_played: int
     average: float
     total_score: int
@@ -260,7 +293,7 @@ class ScheduledGameOut(BaseModel):
     starts_at: UTCDateTime
     place: Optional[str] = None
     note: Optional[str] = None
-    created_by: Optional[str] = None     # nombre de quien la fijó
+    created_by: Optional[str] = None     # usuario de quien la fijó
     updated_at: UTCDateTime
 
 

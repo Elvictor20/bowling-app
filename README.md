@@ -39,6 +39,7 @@ Aplicación web para apuntar las partidas de bolos que juegas con tus amigos: cr
 - **Notificaciones push** en el móvil (iPhone y Android) y en el ordenador: partida apuntada con tus puntos y tu puesto, logros, adelantamientos en el top, ganador de la noche, récord de la sala, motes, salas y permisos, próxima partida fijada, cambiada o cancelada, y recordatorio del día de bolos. Cada uno elige en su perfil qué avisos recibe.
 - **Estilos**: en el menú del avatar (Perfil, Estilo y Salir) cada uno elige entre 9 estilos, cada uno con su propia distribución: Clásico, Neón, Bola y cristal, Cromos, Pista de madera, Recreativa, Cómic, Minimal con bolos y Hoja de puntuación. El estilo se guarda en la cuenta, así que se ve igual en todos tus móviles. La barra de abajo es Salas · Billar · «+» · Extra · Perfil: el «+» cambia según dónde estés: apunta partida dentro de una sala, crea una sala en Salas, crea un duelo en Billar y apunta una partida dentro de un duelo. La sección en la que estás se marca en la barra. Extra es, de momento, una página de «próximamente».
 - **Web instalable**: se puede añadir a la pantalla de inicio y se abre a pantalla completa, como una app.
+- **Usuarios**: cada cuenta tiene un usuario (por ejemplo `laura`), que es lo que se ve en todas las pantallas (tops, historial, estadísticas, duelos y avisos), y un nombre, que se ve en su perfil. El usuario no se repite ni distingue mayúsculas (`Laura` y `laura` son el mismo) y tiene de 3 a 30 letras, números, punto, guion o guion bajo. Al tocar un usuario se abre su perfil con su nombre, sus totales, sus motes y sus logros; cualquiera con cuenta puede verlo, pero nunca se muestran el correo ni el teléfono de nadie. Para añadir a alguien a una sala o a un duelo se busca por usuario y salen sugerencias mientras escribes.
 - **Perfil** con los totales del jugador y los motes que ha ido ganando.
 - **Cuentas de usuario**: registro, inicio de sesión con JWT, contraseñas cifradas con bcrypt y recuperación de contraseña por correo (enlace de un solo uso válido 20 minutos, como mucho uno por minuto). Al cambiar la contraseña se cierran las sesiones abiertas.
 
@@ -124,7 +125,8 @@ Además de las páginas, el backend expone una API REST bajo `/api`. FastAPI gen
 | `POST` | `/api/users/me/password-reset` | Enviar al correo un enlace para cambiar la contraseña |
 | `GET` | `/api/users/me/achievements` | Logros del usuario (con niveles, progreso y rareza) |
 | `GET` | `/api/users/me/achievements/unseen` | Logros nuevos aún no vistos (quedan como vistos) |
-| `GET` | `/api/users/{id}/achievements` | Logros de otro jugador con el que compartes sala |
+| `GET` | `/api/users/{id}` | Perfil público de un jugador: usuario, nombre, totales y motes |
+| `GET` | `/api/users/{id}/achievements` | Logros de cualquier jugador |
 | `GET` `POST` | `/api/rooms` | Listar mis salas / crear una sala |
 | `GET` | `/api/rooms/{id}` | Datos de una sala |
 | `GET` `POST` | `/api/rooms/{id}/members` | Listar / añadir miembros |

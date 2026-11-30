@@ -3,10 +3,20 @@ from sqlalchemy.orm import Session
 from .. import models, schemas, auth, database, themes
 from .auth import require_emails, start_password_reset
 from ..achievements import achievements_payload, notice
+from ..users_lookup import username_taken
 from typing import List
 from sqlalchemy import func, or_
 
 router = APIRouter(prefix="/api/users", tags=["users"])
+
+def _totals(user_id: int, db: Session):
+    return db.query(
+        func.count(models.GameScore.id).label("games_played"),
+        func.sum(models.GameScore.score).label("total_score"),
+        func.sum(models.GameScore.strikes).label("total_strikes"),
+        func.sum(models.GameScore.spares).label("total_spares"),
+    ).filter(models.GameScore.user_id == user_id).first()
+
 
 @router.get("/me", response_model=schemas.UserStats)
 def get_user_me(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
@@ -96,18 +106,16 @@ def get_unseen_achievements(current_user: models.User = Depends(auth.get_current
 
 @router.get("/{user_id}/achievements", response_model=schemas.AchievementsPage)
 def get_user_achievements(user_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
-    """Logros de otro jugador: solo si compartís alguna sala."""
-    user = db.query(models.User).filter(models.User.id == user_id).first()
-    mine = {m.room_id for m in db.query(models.RoomMember).filter(models.RoomMember.user_id == current_user.id)}
-    theirs = {m.room_id for m in db.query(models.RoomMember).filter(models.RoomMember.user_id == user_id)}
-    if not user or (user_id != current_user.id and not mine & theirs):
+    """Logros de cualquier jugador."""
+    user = db.get(models.User, user_id)
+    if not user:
         raise HTTPException(status_code=404, detail="Jugador no encontrado")
     return achievements_page(user, db)
 
 @router.patch("/me", response_model=schemas.UserUpdateResponse)
 def update_user_me(data: schemas.UserUpdate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     if data.username and data.username != current_user.username:
-        if db.query(models.User).filter(models.User.username == data.username).first():
+        if username_taken(db, data.username, except_id=current_user.id):
             raise HTTPException(status_code=400, detail="Ese nombre de usuario ya está en uso")
         current_user.username = data.username
 
@@ -143,3 +151,18 @@ def request_my_password_reset(background_tasks: BackgroundTasks, current_user: m
     if not start_password_reset(current_user, background_tasks, db):
         raise HTTPException(status_code=429, detail="Ya te hemos enviado un enlace hace menos de un minuto. Revisa tu correo (también la carpeta de spam).")
     return {"message": f"Te hemos enviado un enlace a {current_user.email} para cambiar la contraseña. Caduca en 20 minutos."}
+
+
+@router.get("/{user_id}", response_model=schemas.PublicUser)
+def get_user_profile(user_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Perfil de cualquier jugador: usuario, nombre, totales y motes (nunca el correo ni el teléfono)."""
+    user = db.get(models.User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="Jugador no encontrado")
+    t = _totals(user.id, db)
+    return schemas.PublicUser(
+        id=user.id, username=user.username, full_name=user.full_name, created_at=user.created_at,
+        games_played=t.games_played or 0, total_score=t.total_score or 0,
+        total_strikes=t.total_strikes or 0, total_spares=t.total_spares or 0,
+        nicknames=[n.nickname for n in user.nicknames],
+    )

@@ -7,9 +7,9 @@
             <div><h1 class="m-0 text-[34px] leading-none tracking-tight break-words" x-text="title"></h1><p class="m-0 mt-2 text-[13px]" style="color:#5E6472" x-text="playedText"></p></div>
             <section class="bg-white rounded-[24px] p-5">
                 <div class="grid gap-3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-                    <div class="min-w-0"><div class="h-1 rounded-full" style="background:var(--team-a)"></div><div class="text-[13px] font-semibold break-words mt-2" style="color:#5E6472" x-text="aNames"></div>
+                    <div class="min-w-0"><div class="h-1 rounded-full" style="background:var(--team-a)"></div><div class="text-[13px] font-semibold break-words mt-2" style="color:#5E6472" x-html="aLinks"></div>
                         <div class="text-[76px] font-extrabold tracking-tighter leading-none mt-1" :style="`color:${lead === 'B' ? '#C5C9D2' : '#0E0F14'}`" x-text="d.wins_a"></div></div>
-                    <div class="min-w-0 text-right"><div class="h-1 rounded-full" style="background:var(--team-b)"></div><div class="text-[13px] font-semibold break-words mt-2" style="color:#5E6472" x-text="bNames"></div>
+                    <div class="min-w-0 text-right"><div class="h-1 rounded-full" style="background:var(--team-b)"></div><div class="text-[13px] font-semibold break-words mt-2" style="color:#5E6472" x-html="bLinks"></div>
                         <div class="text-[76px] font-extrabold tracking-tighter leading-none mt-1" :style="`color:${lead === 'A' ? '#C5C9D2' : '#0E0F14'}`" x-text="d.wins_b"></div></div>
                 </div>
                 <p class="m-0 mt-4 pt-4 text-[17px] font-extrabold tracking-tight" style="border-top:1px solid #EEF0F3" x-text="verdict"></p>

@@ -14,7 +14,8 @@
         <label class="bc-field"><span>Teléfono <em>(opcional)</em></span>
             <input x-model="form.phone_number" type="tel" autocomplete="tel" class="bc-input"></label>
         <label class="bc-field"><span>Usuario</span>
-            <input x-model="form.username" type="text" required autocomplete="username" class="bc-input"></label>
+            <input x-model="form.username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}" autocapitalize="none" spellcheck="false" autocomplete="username" class="bc-input">
+            <small>Es lo que verán los demás en tops, partidas y duelos. De 3 a 30 letras, números, punto, guion o guion bajo.</small></label>
         <label class="bc-field"><span>Contraseña</span>
             <input x-model="form.password" type="password" required minlength="8" autocomplete="new-password" class="bc-input">
             <small>Mínimo 8 caracteres.</small></label>

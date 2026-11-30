@@ -47,8 +47,8 @@
                     <tr class="kalam" style="color:#1D4ED8" :class="!entry.games_played && 'opacity-60'">
                         <td class="text-center font-bold text-xl" style="border:1.5px solid #E3A7A2" x-text="entry.rank || '–'"></td>
                         <td class="px-2 py-0.5 leading-tight" style="border:1.5px solid #E3A7A2">
-                            <span class="font-bold text-[21px]" :class="entry.rank === 1 ? 'marker' : ''" x-text="entry.full_name"></span>
-                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs ml-1" style="color:#6A707C;font-family:var(--font-body)" :aria-label="'Permisos de ' + entry.full_name">⚙</button>
+                            <a class="bc-plink font-bold text-[21px]" :class="entry.rank === 1 ? 'marker' : ''" :href="'/players/' + entry.user_id" x-text="entry.username"></a>
+                            <button x-show="myRole === 'OWNER' && entry.user_id !== currentUserId" @click="memberMenu = entry" class="text-xs ml-1" style="color:#6A707C;font-family:var(--font-body)" :aria-label="'Permisos de ' + entry.username">⚙</button>
                             <span class="block text-[13px]" style="color:#5B6170" x-text="entry.nickname || (entry.games_played ? entry.games_played + ' partidas' : 'sin jugar')"></span>
                         </td>
                         <td class="text-center text-lg" style="border:1.5px solid #E3A7A2" x-text="entry.total_strikes"></td>

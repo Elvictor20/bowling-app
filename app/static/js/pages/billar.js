@@ -6,7 +6,13 @@ const BL = {
     dayKey(d) { return d.getFullYear() + '-' + this.pad(d.getMonth() + 1) + '-' + this.pad(d.getDate()); },
     timeKey(d) { return this.pad(d.getHours()) + ':' + this.pad(d.getMinutes()); },
     names(team) {
-        const n = (team || []).map(p => p.full_name);
+        const n = (team || []).map(p => p.username);
+        return n.length < 2 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];
+    },
+    esc: t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
+    // Los mismos nombres que names(), pero cada uno lleva a su perfil
+    links(team) {
+        const n = (team || []).map(p => `<a class="bc-plink" href="/players/${p.id}">${this.esc(p.username)}</a>`);
         return n.length < 2 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];
     },
     plural(team) { return (team || []).length > 1; },
@@ -91,7 +97,7 @@ function duelCreate() {
         get placeholder() {
             return this.teamA.length && this.teamB.length ? BL.names(this.teamA) + ' vs ' + BL.names(this.teamB) : 'Por ejemplo: El pique del verano';
         },
-        label(u) { return u.full_name + (u.id === this.meId ? ' (tú)' : ''); },
+        label(u) { return u.username + (u.id === this.meId ? ' (tú)' : ''); },
         async search() {
             const q = this.q.trim();
             clearTimeout(this._t);
@@ -146,6 +152,8 @@ function duelDetail(duelId) {
         get title() { return this.d ? BL.title(this.d) : ''; },
         get aNames() { return this.d ? BL.names(this.d.team_a) : ''; },
         get bNames() { return this.d ? BL.names(this.d.team_b) : ''; },
+        get aLinks() { return this.d ? BL.links(this.d.team_a) : ''; },
+        get bLinks() { return this.d ? BL.links(this.d.team_b) : ''; },
         get verdict() { return this.d ? BL.verdict(this.d) : ''; },
         get lead() { return this.d ? BL.leader(this.d) : null; },
         get oneVsOne() { return this.d ? BL.oneVsOne(this.d) : false; },

@@ -1,6 +1,10 @@
 // Perfil (la misma lógica para todos los estilos)
-function profileData() {
+// Sin userId es tu perfil; con userId, el de otro jugador (solo lectura)
+function profileData(userId) {
     return {
+        userId: userId || null,
+        isMe: !userId,
+        get achHref() { return this.isMe ? '/profile/achievements' : `/players/${this.userId}/achievements`; },
         loading: true,
         user: null,
         ach: null,
@@ -73,7 +77,7 @@ function profileData() {
         fields: [
             { key: 'full_name', label: 'Nombre', type: 'text', required: true, autocomplete: 'name' },
             { key: 'username', label: 'Usuario', type: 'text', required: true, autocomplete: 'username', prefix: '@',
-              hint: 'Con este nombre te invitan a las salas. Letras, números, punto, guion o guion bajo.' },
+              hint: 'Es lo que ven los demás y con lo que te invitan a salas y duelos. Letras, números, punto, guion o guion bajo.' },
             { key: 'email', label: 'Correo', type: 'email', required: true, autocomplete: 'email' },
             { key: 'phone_number', label: 'Teléfono', type: 'tel', required: false, autocomplete: 'tel' },
         ],
@@ -143,8 +147,27 @@ function profileData() {
                 this.resetSending = false;
             }
         },
+        notFound: '',
+        async loadPlayer() {
+            const h = { headers: { 'Authorization': `Bearer ${getAuthToken()}` } };
+            try {
+                const [res, ach] = await Promise.all([fetch(`/api/users/${this.userId}`, h), fetch(`/api/users/${this.userId}/achievements`, h)]);
+                if (res.status === 401) return logout();
+                if (!res.ok) throw new Error('Ese jugador no existe');
+                this.user = await res.json();
+                // Si es tu propia ficha, mejor tu perfil completo
+                try { if (this.user.username === JSON.parse(localStorage.getItem('bcMe') || '{}').username) return location.replace('/profile'); } catch (e) {}
+                if (ach.ok) this.ach = await ach.json();
+                document.title = this.user.username + ' · BowlingClub';
+            } catch (e) {
+                this.notFound = e.message;
+            } finally {
+                this.loading = false;
+            }
+        },
         async init() {
             checkAuth();
+            if (!this.isMe) return this.loadPlayer();
             try {
                 const res = await fetch('/api/users/me', {
                     headers: { 'Authorization': `Bearer ${getAuthToken()}` }

@@ -7,12 +7,12 @@
                 <span class="bc-hgame-time" x-text="new Date(game.played_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })"></span>
                 <span class="bc-hgame-mode" x-text="game.isDetailed ? (game.expanded ? 'Ocultar tiradas' : 'Ver tiradas') : 'Modo rápido'"></span>
             </button>
-            <p x-show="game.winner && game.scores.length > 1" class="bc-hgame-winner">Gana <b x-text="game.winner?.user.full_name"></b></p>
+            <p x-show="game.winner && game.scores.length > 1" class="bc-hgame-winner">Gana <a class="bc-plink font-bold" :href="'/players/' + game.winner?.user_id" x-text="game.winner?.user.username"></a></p>
             <ol class="bc-hrows">
                 <template x-for="sc in game.scores" :key="sc.id">
                     <li class="bc-hrow" :class="sc.rank === 1 ? 'is-first' : ''">
                         <span class="bc-hrow-rank" x-text="sc.rank + '.º'"></span>
-                        <span class="bc-hrow-name" x-text="sc.user.full_name"></span>
+                        <a class="bc-plink bc-hrow-name" :href="'/players/' + sc.user_id" x-text="sc.user.username"></a>
                         <span class="bc-hrow-marks" :title="sc.strikes + ' plenos, ' + sc.spares + ' semiplenos'"><span x-text="sc.strikes"></span> X · <span x-text="sc.spares"></span> /</span>
                         <span class="bc-hrow-score" x-text="sc.score"></span>
                     </li>
@@ -21,7 +21,7 @@
             <div x-show="game.isDetailed && game.expanded" x-cloak class="bc-hframes">
                 <template x-for="sc in game.scores" :key="'f' + sc.id">
                     <div class="bc-hframes-player">
-                        <div class="bc-hframes-name"><span x-text="sc.user.full_name"></span> · <b x-text="sc.score"></b></div>
+                        <div class="bc-hframes-name"><a class="bc-plink" :href="'/players/' + sc.user_id" x-text="sc.user.username"></a> · <b x-text="sc.score"></b></div>
                         <div class="bc-hframes-scroll">
                             <table class="bc-frames" x-show="sc.frames_data && sc.frames_data.length">
                                 <thead><tr><template x-for="f in 10"><th x-text="f"></th></template></tr></thead>

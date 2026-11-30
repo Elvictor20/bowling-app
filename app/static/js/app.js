@@ -60,7 +60,7 @@ function nextAchievementToast() {
     title.textContent = n.title;
     const sub = document.createElement('div');
     sub.className = 'ach-toast-sub';
-    sub.textContent = [n.full_name, n.max_level > 1 ? 'Nivel ' + ACH_LEVELS[n.level].toLowerCase() : null].filter(Boolean).join(' · ');
+    sub.textContent = [n.username || n.full_name, n.max_level > 1 ? 'Nivel ' + ACH_LEVELS[n.level].toLowerCase() : null].filter(Boolean).join(' · ');
     text.append(head, title);
     if (sub.textContent) text.append(sub);
     el.append(tile, text);
@@ -152,11 +152,11 @@ function userMenu() {
         themes: (window.BC && BC.themes) || [],
         get initial() { return (this.name || '?').trim().charAt(0).toUpperCase(); },
         init() {
-            try { this.name = (JSON.parse(localStorage.getItem('bcMe') || '{}').full_name) || ''; } catch (e) {}
+            try { this.name = (JSON.parse(localStorage.getItem('bcMe') || '{}').username) || ''; } catch (e) {}
             if (!getAuthToken()) return;
             fetch('/api/users/me', { headers: { 'Authorization': `Bearer ${getAuthToken()}` } })
                 .then(r => r.ok ? r.json() : null)
-                .then(u => { if (u) { this.name = u.full_name; try { localStorage.setItem('bcMe', JSON.stringify({ full_name: u.full_name })); } catch (e) {} } })
+                .then(u => { if (u) { this.name = u.username; try { localStorage.setItem('bcMe', JSON.stringify({ username: u.username })); } catch (e) {} } })
                 .catch(() => {});
         },
         pick(id) { this.theme = id; chooseTheme(id); },

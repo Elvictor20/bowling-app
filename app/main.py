@@ -102,6 +102,10 @@ async def get_profile(request: Request):
 async def get_my_achievements_page(request: Request):
     return page(request, "achievements.html", user_id=None, nav_active="perfil")
 
+@app.get("/players/{user_id}", response_class=HTMLResponse)
+async def get_player_page(request: Request, user_id: int):
+    return page(request, "player.html", user_id=user_id)
+
 @app.get("/players/{user_id}/achievements", response_class=HTMLResponse)
 async def get_player_achievements_page(request: Request, user_id: int):
     return page(request, "achievements.html", user_id=user_id)

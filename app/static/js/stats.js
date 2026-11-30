@@ -55,7 +55,7 @@
     return game.scores.filter(s => value(s) === best).map(s => s.user_id);
   }
 
-  const players = members => members.map(m => ({ id: m.user_id, name: m.user.full_name }));
+  const players = members => members.map(m => ({ id: m.user_id, name: m.user.username }));
   const scoreOf = (game, uid) => game.scores.find(s => s.user_id === uid) || null;
 
   // Media móvil de las últimas n partidas jugadas por cada uno (las ausencias no cuentan)
@@ -209,7 +209,7 @@
     const names = Object.fromEntries(players(members).map(p => [p.id, p.name]));
     let highest = null, lowest = null, mostStrikes = null, mostSpares = null;
     games.forEach(g => g.scores.forEach(s => {
-      const r = k => ({ user_id: s.user_id, name: names[s.user_id] || s.user?.full_name, value: s[k], date: g.played_at });
+      const r = k => ({ user_id: s.user_id, name: names[s.user_id] || s.user?.username, value: s[k], date: g.played_at });
       if (!highest || s.score > highest.value) highest = r('score');
       if (!lowest || s.score < lowest.value) lowest = r('score');
       if (!mostStrikes || s.strikes > mostStrikes.value) mostStrikes = r('strikes');
@@ -284,7 +284,7 @@
       gs.forEach(g => {
         const winners = winnersOf(g);
         g.scores.forEach(s => {
-          const r = rows[s.user_id] || (rows[s.user_id] = { user_id: s.user_id, name: names[s.user_id] || s.user?.full_name, games: 0, v: 0, pts: 0, wins: 0, strikes: 0, spares: 0, best: 0 });
+          const r = rows[s.user_id] || (rows[s.user_id] = { user_id: s.user_id, name: names[s.user_id] || s.user?.username, games: 0, v: 0, pts: 0, wins: 0, strikes: 0, spares: 0, best: 0 });
           r.games++; r.v += value(s); r.pts += s.score; r.strikes += s.strikes; r.spares += s.spares;
           r.best = Math.max(r.best, s.score);
           if (winners.includes(s.user_id)) r.wins++;
