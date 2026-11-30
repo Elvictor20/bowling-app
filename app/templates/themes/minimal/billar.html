@@ -1,0 +1,23 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between pt-2 gap-3">
+        <h1 class="m-0 text-[40px] leading-none">Billar</h1>
+        <a href="/billar/nuevo" class="inline-flex items-center justify-center bc-btn-solid no-underline">Crear duelo</a>
+    </div>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#5E6472">Cargando…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <ol class="list-none m-0 p-0 bg-white rounded-[20px] overflow-hidden" x-show="duels.length" x-cloak>
+        <template x-for="(d, i) in duels" :key="d.id">
+            <li :style="i ? 'border-top:1px solid #EEF0F3' : ''" x-data="{ c: card(d) }">
+                <a :href="'/billar/' + d.id" class="flex items-center gap-4 px-4 py-4 no-underline" style="color:#0E0F14">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[17px] font-extrabold tracking-tight truncate" x-text="c.title"></div>
+                        <div class="text-[13px] truncate" style="color:#5E6472" x-text="c.verdict"></div>
+                    </div>
+                    <div class="text-right shrink-0"><div class="text-[26px] font-extrabold tracking-tight leading-none"><span class="bc-ta" x-text="d.wins_a"></span><span style="color:#C5C9D2">–</span><span class="bc-tb" x-text="d.wins_b"></span></div>
+                        <div class="text-[11px] mt-1" style="color:#8A909C" x-text="c.last"></div></div>
+                </a>
+            </li>
+        </template>
+    </ol>
+    <p x-show="!loading && !error && !duels.length" x-cloak class="bc-empty">Aún no tienes duelos.</p>
+</div>

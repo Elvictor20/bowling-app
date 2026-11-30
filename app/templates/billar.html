@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Billar · BowlingClub{% endblock %}
 {% block content %}
-{% set soon_title = "Billar" %}{% set soon_text = "En un futuro habrá algo aquí: el billar llegará pronto a BowlingClub." %}
-<div class="bc-page bc-extra bc-billar" x-data x-init="checkAuth()">
-    {% include ["themes/" ~ theme ~ "/extra.html", "themes/clasico/extra.html"] %}
+<div x-data="duelsList()" x-init="init()" class="bc-page bc-billar">
+    {% include ["themes/" ~ theme ~ "/billar.html", "themes/clasico/billar.html"] %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="/static/js/pages/billar.js"></script>{% endblock %}

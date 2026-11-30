@@ -20,3 +20,6 @@
 .theme-cromos .bc-hrow.is-first .bc-hrow-score { color: #F1D27A; }
 .theme-cromos .ach-item.is-unlocked .ach-tile { background: linear-gradient(135deg, #FBEBB5, #D6AE52 45%, #F7E2A0 60%, #B8892F); }
 .theme-cromos .ach-title { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .3px; }
+
+/* Billar: colores de los equipos */
+.theme-cromos { --team-a: #F1D27A; --team-a-soft: rgba(241,210,122,.16); --team-b: #C0CAD8; --team-b-soft: rgba(192,202,216,.16); }

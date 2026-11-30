@@ -21,3 +21,6 @@ body.theme-pista::after { right: 0; box-shadow: inset 3px 0 6px rgba(0,0,0,.5); 
 .theme-pista .bc-hgame-mode { color: #C8102E; }
 .theme-pista .bc-hrow.is-first .bc-hrow-rank { color: #C8102E; }
 .theme-pista .bc-room .bc-chip { font-size: 12px; padding: 0 6px; min-width: 0; }
+
+/* Billar: colores de los equipos */
+.theme-pista { --team-a: #13304A; --team-a-soft: rgba(19,48,74,.12); --team-b: #C8102E; --team-b-soft: rgba(200,16,46,.10); }

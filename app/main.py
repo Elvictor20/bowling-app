@@ -8,7 +8,7 @@ import logging
 from contextlib import asynccontextmanager
 from .database import engine, Base, SessionLocal
 from . import themes
-from .routers import auth, users, rooms, push as push_router
+from .routers import auth, users, rooms, billar, push as push_router
 from .achievements import backfill_achievements
 from .notifications import run_scheduled
 
@@ -58,12 +58,14 @@ templates.env.globals["THEMES"] = list(themes.THEMES.values())
 def page(request: Request, name: str, **context):
     """Pinta una pantalla con el estilo elegido (cookie «bc_theme»)."""
     theme_id = themes.from_request(request)
+    context.setdefault("nav_active", "salas")
     context.update(theme=theme_id, theme_meta=themes.THEMES[theme_id])
     return templates.TemplateResponse(request=request, name=name, context=context)
 
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(rooms.router)
+app.include_router(billar.router)
 app.include_router(push_router.router)
 
 # Web instalable: el service worker tiene que servirse desde la raíz para controlar toda la web
@@ -94,11 +96,11 @@ async def get_reset_password(request: Request):
 
 @app.get("/profile", response_class=HTMLResponse)
 async def get_profile(request: Request):
-    return page(request, "profile.html")
+    return page(request, "profile.html", nav_active="perfil")
 
 @app.get("/profile/achievements", response_class=HTMLResponse)
 async def get_my_achievements_page(request: Request):
-    return page(request, "achievements.html", user_id=None)
+    return page(request, "achievements.html", user_id=None, nav_active="perfil")
 
 @app.get("/players/{user_id}/achievements", response_class=HTMLResponse)
 async def get_player_achievements_page(request: Request, user_id: int):
@@ -106,11 +108,19 @@ async def get_player_achievements_page(request: Request, user_id: int):
 
 @app.get("/extra", response_class=HTMLResponse)
 async def get_extra(request: Request):
-    return page(request, "extra.html")
+    return page(request, "extra.html", nav_active="extra")
 
 @app.get("/billar", response_class=HTMLResponse)
 async def get_billar(request: Request):
-    return page(request, "billar.html")
+    return page(request, "billar.html", nav_active="billar", plus_url="/billar/nuevo", plus_text="Crear duelo")
+
+@app.get("/billar/nuevo", response_class=HTMLResponse)
+async def get_new_duel(request: Request):
+    return page(request, "billar_new.html", nav_active="billar", plus_url="/billar/nuevo", plus_text="Crear duelo")
+
+@app.get("/billar/{duel_id}", response_class=HTMLResponse)
+async def get_duel_page(request: Request, duel_id: int):
+    return page(request, "billar_duel.html", duel_id=duel_id, nav_active="billar", plus_url="#apuntar", plus_text="Apuntar partida")
 
 @app.get("/rooms", response_class=HTMLResponse)
 async def get_rooms(request: Request):

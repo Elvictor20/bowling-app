@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Crear duelo · BowlingClub{% endblock %}
+{% block content %}
+<div x-data="duelCreate()" x-init="init()" class="bc-page bc-billar bc-duel-new">
+    {% include ["themes/" ~ theme ~ "/billar_new.html", "partials/duel_create.html"] %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/billar.js"></script>{% endblock %}

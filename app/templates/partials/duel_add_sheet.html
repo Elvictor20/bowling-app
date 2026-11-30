@@ -1,0 +1,53 @@
+{# Apuntar una partida de billar: panel común a todos los estilos #}
+<div x-show="sheet" x-cloak class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center" @click.self="sheet = false" @keydown.escape.window="sheet = false">
+    <div class="bg-surface w-full max-w-lg sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-gray-700 p-5 pb-8 sm:pb-5 space-y-4 max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="Apuntar partida">
+        <div class="w-10 h-1 bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+        <div>
+            <h3 class="m-0 text-xl font-black text-gray-100">Apuntar partida</h3>
+            <p class="m-0 mt-1 text-sm text-gray-400" x-text="title"></p>
+        </div>
+        <div>
+            <div class="text-xs font-bold text-gray-400 mb-2">¿Quién ha ganado?</div>
+            <div class="grid gap-2" style="grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)">
+                <button type="button" @click="setWinner('A')" class="min-h-[56px] p-2 rounded-2xl border-2 text-sm font-bold text-gray-100 break-words" :class="pick.winner === 'A' ? 'bc-ta-bd bc-ta-bg' : 'border-gray-700 bg-background'" x-text="aNames"></button>
+                <button type="button" @click="setWinner('DRAW')" class="min-h-[56px] px-3 rounded-2xl border-2 text-sm font-bold text-gray-100" :class="pick.winner === 'DRAW' ? 'border-gray-300 bg-gray-800' : 'border-gray-700 bg-background'">Empate</button>
+                <button type="button" @click="setWinner('B')" class="min-h-[56px] p-2 rounded-2xl border-2 text-sm font-bold text-gray-100 break-words" :class="pick.winner === 'B' ? 'bc-tb-bd bc-tb-bg' : 'border-gray-700 bg-background'" x-text="bNames"></button>
+            </div>
+        </div>
+        <div x-show="pick.winner === 'A' || pick.winner === 'B'" x-cloak>
+            <div class="text-xs font-bold text-gray-400 mb-2">¿Cómo ha ganado?</div>
+            <div class="flex flex-col gap-2">
+                <button type="button" @click="pick.reason = 'ALL'" class="text-left px-3.5 py-3 rounded-2xl border-2 bg-background" :class="pick.reason === 'ALL' ? 'border-primary' : 'border-gray-700'">
+                    <span class="block text-[15px] font-bold text-gray-100">Ha metido todas</span>
+                    <span class="block text-xs text-gray-400 mt-0.5">Coló todas sus bolas y después la negra</span>
+                </button>
+                <button type="button" @click="pick.reason = 'BLACK'" class="text-left px-3.5 py-3 rounded-2xl border-2 bg-background" :class="pick.reason === 'BLACK' ? 'border-primary' : 'border-gray-700'">
+                    <span class="block text-[15px] font-bold text-gray-100" x-text="loserBlack"></span>
+                    <span class="block text-xs text-gray-400 mt-0.5">La coló antes de tiempo y no la pudo volver a meter bien</span>
+                </button>
+            </div>
+        </div>
+        <p x-show="pick.winner === 'DRAW'" x-cloak class="m-0 px-3.5 py-3 rounded-2xl bg-background border border-gray-700 text-[13px] leading-relaxed text-gray-300">La negra entró antes de tiempo, se sacó, y el mismo equipo la volvió a meter en el momento correcto. Si no la hubiera metido bien, apunta la victoria del otro equipo.</p>
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-gray-400">¿Cuándo fue la batalla?</span>
+                <span class="flex gap-1.5">
+                    <button type="button" @click="setNow()" class="h-8 px-3 rounded-full border text-xs font-bold" :class="pick.date === todayKey ? 'border-primary bg-primary text-white' : 'border-gray-700 text-gray-300'">Hoy</button>
+                    <button type="button" @click="setYesterday()" class="h-8 px-3 rounded-full border text-xs font-bold" :class="pick.date === yesterdayKey ? 'border-primary bg-primary text-white' : 'border-gray-700 text-gray-300'">Ayer</button>
+                </span>
+            </div>
+            <div class="grid gap-2" style="grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr)">
+                <label class="block"><span class="block text-xs text-gray-500 mb-1">Día</span>
+                    <input type="date" x-model="pick.date" :max="todayKey" class="w-full h-12 px-2.5 bg-background rounded-xl border border-gray-700 text-gray-100 text-base"></label>
+                <label class="block"><span class="block text-xs text-gray-500 mb-1">Hora</span>
+                    <input type="time" x-model="pick.time" class="w-full h-12 px-2.5 bg-background rounded-xl border border-gray-700 text-gray-100 text-base"></label>
+            </div>
+            <p x-show="inFuture" x-cloak role="alert" class="m-0 mt-2 text-[13px] text-red-400">Esa hora todavía no ha llegado: solo se pueden apuntar partidas ya jugadas.</p>
+        </div>
+        <p x-show="sheetError" x-cloak role="alert" class="m-0 text-sm text-red-400" x-text="sheetError"></p>
+        <div class="flex gap-2.5">
+            <button type="button" @click="sheet = false" class="flex-1 py-3 rounded-full border border-gray-700 text-gray-300 font-bold">Cancelar</button>
+            <button type="button" @click="save()" :disabled="!canSave" class="flex-1 py-3 rounded-full bg-primary text-white font-extrabold disabled:opacity-50" x-text="saving ? 'Guardando…' : 'Guardar'">Guardar</button>
+        </div>
+    </div>
+</div>

@@ -157,6 +157,44 @@ class ScheduledGame(Base):
     reminder_sent = Column(Boolean, nullable=False, default=False)
 
 
+class Duel(Base):
+    """Duelo de billar entre dos equipos (uno contra uno o por parejas)."""
+    __tablename__ = "duels"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    players = relationship("DuelPlayer", cascade="all, delete-orphan", order_by="DuelPlayer.id")
+    games = relationship("DuelGame", cascade="all, delete-orphan")
+
+
+class DuelPlayer(Base):
+    __tablename__ = "duel_players"
+
+    id = Column(Integer, primary_key=True)
+    duel_id = Column(Integer, ForeignKey("duels.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    team = Column(String(1), nullable=False)          # «A» o «B»
+
+    user = relationship("User")
+    __table_args__ = (UniqueConstraint("duel_id", "user_id", name="_duel_player_uc"),)
+
+
+class DuelGame(Base):
+    """Una partida de billar de un duelo."""
+    __tablename__ = "duel_games"
+
+    id = Column(Integer, primary_key=True)
+    duel_id = Column(Integer, ForeignKey("duels.id", ondelete="CASCADE"), nullable=False, index=True)
+    result = Column(String(4), nullable=False)        # «A», «B» o «DRAW»
+    reason = Column(String(5), nullable=True)         # «ALL» (metió todas) o «BLACK» (el otro metió la negra)
+    played_at = Column(DateTime, nullable=False)      # UTC
+    recorded_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+
 class NightAnnouncement(Base):
     """Noches de bolos cuyo ganador ya se ha anunciado."""
     __tablename__ = "night_announcements"

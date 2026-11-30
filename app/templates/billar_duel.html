@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Duelo · BowlingClub{% endblock %}
+{% block content %}
+<div x-data="duelDetail({{ duel_id }})" x-init="init()" class="bc-page bc-billar bc-duel">
+    {% include ["themes/" ~ theme ~ "/billar_duel.html", "themes/clasico/billar_duel.html"] %}
+    {% include "partials/duel_add_sheet.html" %}
+    <div x-show="toast" x-cloak role="status" class="fixed left-4 right-4 bottom-28 z-[70] max-w-md mx-auto bg-surface border border-gray-700 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-gray-100 shadow-xl" x-text="toast"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/billar.js"></script>{% endblock %}

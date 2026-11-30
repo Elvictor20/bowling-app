@@ -27,3 +27,6 @@ body.theme-papel { background-image: linear-gradient(rgba(70,130,200,.13) 1px, t
 .theme-papel .bc-frames th { color: #C8332B; border-color: #C8332B; background: #fff; }
 .theme-papel .bc-frames td, .theme-papel .bc-frames-rolls { border-color: #E3A7A2; }
 .theme-papel .bc-frames-rolls, .theme-papel .bc-frames-total { font-family: 'Kalam', cursive; color: #1D4ED8; }
+
+/* Billar: colores de los equipos */
+.theme-papel { --team-a: #1D4ED8; --team-a-soft: rgba(29,78,216,.10); --team-b: #C8332B; --team-b-soft: rgba(200,51,43,.10); }

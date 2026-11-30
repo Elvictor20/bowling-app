@@ -1,0 +1,22 @@
+<div class="space-y-4">
+    <div class="flex items-center justify-between pt-1 gap-3">
+        <h1 class="m-0 text-[16px] uppercase" style="text-shadow:3px 3px 0 #E4002B">Billar</h1>
+        <a href="/billar/nuevo" class="inline-flex items-center justify-center bc-btn-solid px text-[10px] no-underline">Crear duelo</a>
+    </div>
+    <p x-show="loading" class="px text-[10px] text-center py-10 blink">Cargando…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <div class="flex flex-col gap-3">
+        <template x-for="d in duels" :key="d.id">
+            <a :href="'/billar/' + d.id" class="pixel-box block p-3 no-underline" style="color:#fff" x-data="{ c: card(d) }">
+                <div class="flex justify-between items-center gap-2"><span class="px text-[10px] leading-relaxed uppercase truncate" x-text="c.title"></span><span class="text-xs whitespace-nowrap" style="color:#9FAAD6" x-text="c.last"></span></div>
+                <div class="flex items-center gap-2 mt-3">
+                    <div class="flex-1 min-w-0"><div class="px text-[8px] bc-ta">1P</div><div class="text-[13px] font-semibold truncate" x-text="c.aNames"></div></div>
+                    <div class="px text-[18px] whitespace-nowrap"><span class="bc-ta" x-text="String(d.wins_a).padStart(2, '0')"></span><span style="color:#5a6aa8">-</span><span class="bc-tb" x-text="String(d.wins_b).padStart(2, '0')"></span></div>
+                    <div class="flex-1 min-w-0 text-right"><div class="px text-[8px] bc-tb">2P</div><div class="text-[13px] font-semibold truncate" x-text="c.bNames"></div></div>
+                </div>
+                <div class="mt-2 text-[13px] font-semibold" style="color:#3CB043" x-text="c.verdict"></div>
+            </a>
+        </template>
+    </div>
+    <p x-show="!loading && !error && !duels.length" x-cloak class="bc-empty px text-[10px] leading-loose">Ningún duelo.<br>Pulsa «Crear duelo» para retar.</p>
+</div>

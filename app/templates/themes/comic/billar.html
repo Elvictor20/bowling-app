@@ -1,0 +1,22 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between gap-3">
+        <h1 class="m-0 bangers outline-white text-[46px] leading-none" style="transform:rotate(-2deg)">Billar</h1>
+        <a href="/billar/nuevo" class="inline-flex items-center justify-center bc-btn-solid no-underline">¡Crear duelo!</a>
+    </div>
+    <p x-show="loading" class="text-center py-10 font-bold animate-pulse">Dibujando viñetas…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <div class="flex flex-col gap-4">
+        <template x-for="(d, i) in duels" :key="d.id">
+            <a :href="'/billar/' + d.id" class="panel block p-3 no-underline" style="color:#111" :style="`color:#111;transform:rotate(${i % 2 ? 0.8 : -0.8}deg)`" x-data="{ c: card(d) }">
+                <div class="flex justify-between items-center gap-2"><span class="bangers text-[24px] leading-none truncate" x-text="c.title"></span><span class="text-[11px] font-bold whitespace-nowrap" x-text="c.last"></span></div>
+                <div class="grid gap-2 mt-2 items-center" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)">
+                    <div class="min-w-0 px-2 py-1.5" style="background:var(--team-a);border:2.5px solid #111;color:#fff"><div class="bangers text-[30px] leading-none" x-text="d.wins_a"></div><div class="text-[12px] font-extrabold truncate" x-text="c.aNames"></div></div>
+                    <span class="bangers text-[22px]">VS</span>
+                    <div class="min-w-0 px-2 py-1.5 text-right" style="background:var(--team-b);border:2.5px solid #111;color:#111"><div class="bangers text-[30px] leading-none" x-text="d.wins_b"></div><div class="text-[12px] font-extrabold truncate" x-text="c.bNames"></div></div>
+                </div>
+                <div class="mt-2 inline-block px-2 py-0.5 text-[12px] font-extrabold italic" style="background:#FFE14D;border:2px solid #111" x-text="c.verdict"></div>
+            </a>
+        </template>
+    </div>
+    <p x-show="!loading && !error && !duels.length" x-cloak class="panel p-5 text-center font-bold">¡Ningún duelo todavía! Crea el primero y reta a alguien.</p>
+</div>

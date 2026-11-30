@@ -1,0 +1,21 @@
+<div class="space-y-4">
+    <div class="flex items-end justify-between pt-2 gap-3">
+        <div><h1 class="m-0 text-[32px] font-extrabold tracking-tight">Billar</h1><p class="text-sm m-0 mt-1" style="color:#C9CDEE">Tus duelos con los amigos</p></div>
+        <a href="/billar/nuevo" class="inline-flex items-center justify-center bc-btn-solid no-underline">Crear duelo</a>
+    </div>
+    <p x-show="loading" class="text-center py-10 animate-pulse" style="color:#C9CDEE">Cargando duelos…</p>
+    <p x-show="error" x-cloak class="bc-error text-center" x-text="error"></p>
+    <div class="flex flex-col gap-3">
+        <template x-for="d in duels" :key="d.id">
+            <a :href="'/billar/' + d.id" class="glass block p-4 rounded-[22px] no-underline text-white" x-data="{ c: card(d) }">
+                <div class="flex justify-between items-center gap-2"><span class="text-[17px] font-extrabold truncate" x-text="c.title"></span><span class="text-xs whitespace-nowrap" style="color:#C9CDEE" x-text="c.last"></span></div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <div class="rounded-2xl px-3 py-2 bc-ta-bg"><div class="text-[28px] font-extrabold leading-none bc-ta" x-text="d.wins_a"></div><div class="text-[13px] font-semibold truncate mt-1" x-text="c.aNames"></div></div>
+                    <div class="rounded-2xl px-3 py-2 bc-tb-bg text-right"><div class="text-[28px] font-extrabold leading-none bc-tb" x-text="d.wins_b"></div><div class="text-[13px] font-semibold truncate mt-1" x-text="c.bNames"></div></div>
+                </div>
+                <div class="mt-2.5 text-[13px]" style="color:#E7E9FF" x-text="c.verdict"></div>
+            </a>
+        </template>
+    </div>
+    <p x-show="!loading && !error && !duels.length" x-cloak class="bc-empty glass">Aún no tienes duelos. Crea uno y reta a alguien.</p>
+</div>

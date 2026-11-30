@@ -274,3 +274,64 @@ class ThemeChoice(BaseModel):
         if not valid(v):
             raise ValueError("Ese estilo no existe")
         return v
+
+
+# Billar
+class DuelCreate(BaseModel):
+    name: Optional[str] = Field(default=None, max_length=40)
+    team_a: List[int] = Field(min_length=1, max_length=4)
+    team_b: List[int] = Field(min_length=1, max_length=4)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, v):
+        v = (v or "").strip()
+        return v or None
+
+    @model_validator(mode="after")
+    def different_players(self):
+        if len(set(self.team_a)) != len(self.team_a) or len(set(self.team_b)) != len(self.team_b):
+            raise ValueError("Hay un jugador repetido")
+        if set(self.team_a) & set(self.team_b):
+            raise ValueError("Un jugador no puede estar en los dos equipos")
+        return self
+
+class DuelGameCreate(BaseModel):
+    result: str = Field(pattern=r"^(A|B|DRAW)$")
+    reason: Optional[str] = Field(default=None, pattern=r"^(ALL|BLACK)$")
+    played_at: datetime      # con zona horaria (la del móvil); sin zona se entiende hora de la bolera
+
+    @model_validator(mode="after")
+    def reason_matches_result(self):
+        if self.result == "DRAW":
+            self.reason = None
+        elif not self.reason:
+            raise ValueError("Falta cómo se ha ganado: metiendo todas o porque el otro metió la negra")
+        return self
+
+class DuelUser(BaseModel):
+    id: int
+    username: str
+    full_name: str
+
+class DuelGameOut(BaseModel):
+    id: int
+    result: str
+    reason: Optional[str] = None
+    played_at: UTCDateTime
+    recorded_by: Optional[str] = None
+
+class DuelSummary(BaseModel):
+    id: int
+    name: Optional[str] = None
+    team_a: List[DuelUser]
+    team_b: List[DuelUser]
+    wins_a: int
+    wins_b: int
+    draws: int
+    games_played: int
+    last_played_at: Optional[UTCDateTime] = None
+    created_at: UTCDateTime
+
+class DuelDetail(DuelSummary):
+    games: List[DuelGameOut]

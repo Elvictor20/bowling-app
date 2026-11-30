@@ -4,7 +4,7 @@ from .. import models, schemas, auth, database, themes
 from .auth import require_emails, start_password_reset
 from ..achievements import achievements_payload, notice
 from typing import List
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
@@ -39,6 +39,20 @@ def _theme_of(user_id: int, db: Session) -> str:
 
 def _theme_cookie(response: Response, theme_id: str):
     response.set_cookie(themes.COOKIE, theme_id, max_age=5 * 365 * 24 * 3600, samesite="lax", path="/")
+
+
+@router.get("/search", response_model=List[schemas.DuelUser])
+def search_users(q: str = "", current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    """Busca usuarios por nombre de usuario o nombre (al menos 2 letras). Solo devuelve usuario y nombre."""
+    q = q.strip().lstrip("@").lower()
+    if len(q) < 2:
+        return []
+    like = f"%{q}%"
+    users = (db.query(models.User)
+             .filter(or_(func.lower(models.User.username).like(like), func.lower(models.User.full_name).like(like)))
+             .order_by(func.lower(models.User.username)).limit(20).all())
+    users.sort(key=lambda u: (not u.username.lower().startswith(q), u.username.lower()))
+    return [{"id": u.id, "username": u.username, "full_name": u.full_name} for u in users[:10]]
 
 
 @router.get("/me/theme")
