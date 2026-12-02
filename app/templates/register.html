@@ -19,7 +19,7 @@
         <label class="bc-field"><span>Contraseña</span>
             <input x-model="form.password" type="password" required minlength="8" autocomplete="new-password" class="bc-input">
             <small>Mínimo 8 caracteres.</small></label>
-        <button type="submit" :disabled="loading || success" class="bc-btn" x-text="loading ? 'Creando…' : 'Crear cuenta'">Crear cuenta</button>
+        <button type="submit" :disabled="loading || !!success" class="bc-btn" x-text="loading ? 'Creando…' : 'Crear cuenta'">Crear cuenta</button>
     </form>
     <p class="bc-auth-foot">¿Ya tienes cuenta? <a href="/" class="bc-link">Entra</a></p>
 </div>
