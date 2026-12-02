@@ -1080,3 +1080,10 @@ def test_names_link_to_profiles_and_player_page_has_no_settings(theme_id):
         assert 'x-html="aLinks"' in duel and 'x-html="bLinks"' in duel
     finally:
         client.cookies.clear()
+
+
+def test_auth_forms_start_enabled():
+    # Con Alpine, :disabled="false || ''" deja el botón desactivado: hay que forzar a booleano
+    for url in ("/register", "/forgot-password", "/reset-password?token=x"):
+        html = client.get(url).text
+        assert 'type="submit"' in html and '|| success"' not in html, url
