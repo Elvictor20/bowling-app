@@ -10,6 +10,21 @@ SMTP_PORT = os.getenv("SMTP_PORT")
 SMTP_USER = os.getenv("SMTP_USER")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 EMAILS_FROM_NAME = os.getenv("EMAILS_FROM_NAME", "Bowling Club App")
+APP_URL = os.getenv("APP_URL", "http://localhost:8000").rstrip("/")
+
+
+def _smtp_send(msg: EmailMessage):
+    port = int(SMTP_PORT)
+    # Puerto 465: SSL directo. Resto (587...): STARTTLS.
+    if port == 465:
+        with smtplib.SMTP_SSL(SMTP_HOST, port, timeout=20) as server:
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(msg)
+    else:
+        with smtplib.SMTP(SMTP_HOST, port, timeout=20) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(msg)
 
 def send_welcome_email(to_email: str, full_name: str):
     subject = f"¡Bienvenido/a al mundo de los bolos, {full_name}! 🎳"
@@ -28,7 +43,7 @@ def send_welcome_email(to_email: str, full_name: str):
         <p>Ya puedes unirte a las salas de tus amigos o crear la tuya propia para empezar a registrar resultados.</p>
         
         <div style="text-align: center; margin: 30px 0;">
-            <a href="http://localhost:8000/login" style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px;">Iniciar Sesión</a>
+            <a href="{APP_URL}/login"style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px;">Iniciar Sesión</a>
         </div>
         
         <p>¡Nos vemos en las pistas!</p>
@@ -57,17 +72,14 @@ def send_welcome_email(to_email: str, full_name: str):
     msg.add_alternative(html_content, subtype='html')
 
     try:
-        with smtplib.SMTP(SMTP_HOST, int(SMTP_PORT)) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(msg)
-            logger.info(f"Email sent successfully to {to_email}")
+        _smtp_send(msg)
+        logger.info(f"Email sent successfully to {to_email}")
     except Exception as e:
         logger.error(f"Error sending email to {to_email}: {e}")
 
-def send_reset_password_email(to_email: str, full_name: str, token: str, domain: str = "http://localhost:8000"):
+def send_reset_password_email(to_email: str, full_name: str, token: str, domain: str | None = None):
     subject = "Restablece tu contraseña - Bowling App 🎳"
-    reset_url = f"{domain}/reset-password?token={token}"
+    reset_url = f"{(domain or APP_URL).rstrip('/')}/reset-password?token={token}"
     
     html_content = f"""
     <html>
@@ -111,10 +123,7 @@ def send_reset_password_email(to_email: str, full_name: str, token: str, domain:
     msg.add_alternative(html_content, subtype='html')
 
     try:
-        with smtplib.SMTP(SMTP_HOST, int(SMTP_PORT)) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(msg)
-            logger.info(f"Reset email sent successfully to {to_email}")
+        _smtp_send(msg)
+        logger.info(f"Reset email sent successfully to {to_email}")
     except Exception as e:
         logger.error(f"Error sending reset email to {to_email}: {e}")

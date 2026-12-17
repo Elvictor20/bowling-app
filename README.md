@@ -68,7 +68,8 @@ La aplicación se configura con variables de entorno. Con Docker Compose basta c
 | --- | --- | --- |
 | `SECRET_KEY` | Clave con la que se firman los JWT. **Cámbiala** si vas a exponer la app. | Clave de ejemplo |
 | `DATABASE_URL` | Cadena de conexión de SQLAlchemy. | `sqlite:///./data/bowling.db` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Servidor SMTP (con STARTTLS) para los correos de bienvenida y de recuperación de contraseña. | Sin definir |
+| `APP_URL` | URL pública de la app, usada en los enlaces de los correos (p. ej. `https://bolosmanager.com`). | `http://localhost:8000` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Servidor SMTP para los correos de bienvenida y de recuperación de contraseña. Puerto 465 = SSL directo; cualquier otro (587...) = STARTTLS. | Sin definir |
 | `EMAILS_FROM_NAME` | Nombre del remitente de los correos. | `Bowling Club App` |
 
 Si no se configura el SMTP, los correos no se envían: se imprimen en la consola del servidor, incluido el enlace para restablecer la contraseña, lo que resulta cómodo para desarrollar.
